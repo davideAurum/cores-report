@@ -154,40 +154,27 @@ The Daily Report flags a temperature under 50 as degrees C (normal 36.1 to 37.9)
 not all marked low.
 
 ## Rendered Daily Report (names shown by the Inspect toggle)
-Toolbar: search, Unit / Severity / O2 filters, Open tasks only, Sort, Reset, **Breakdown** (Off / By unit, By building once any unit
-has one in `unit_locations.json`, and By team once any Patient block carries a team: the **Breakdown** line above the table, a Breakdown total, a Breakdown chip per
-unit outlined in its unit color with the count of patients shown and printed, and a dashed Breakdown blank chip; printed
-when on), **+ Blank patient**, **Print all** (puts back every patient left out with Don't print), Print, **B&W** (black and white: see
-README, Printing), Paper (Legal or Letter, then Landscape or Portrait; legal landscape unless set), Optimize widths, Reset columns, **Sections**
-(a checklist, grouped by column, that hides or shows any subsection, or whole column; indented
-entries are parts of the entry above them — Admission, Allergy / Diet block, Vitals, Ventilation, Volume, Trends, Labs —
-and a parent or a column disappears by itself when every one of its parts is unchecked; choices and dragged
-column widths are remembered by the browser), **Fields** (the Fields menu: add a per-patient field by name — Dispo,
-Code status override, … — or remove one; Team is there to start with; Forget typed data erases every value and note this browser holds), a **Team** filter (the teams typed on this
-report, and No team; hidden when Team is removed), Inspect. Sort also lists every field; patients with nothing typed sort
-last.
+Toolbar (a categorized control deck directly under the Report header, in three bands):
+- **Filter & Sort controls**: search, Unit / Building / Team / Severity / O2 filters, Open tasks, Sort (lists Team and any extra custom fields; patients with nothing typed sort last), Reset, and the live patient count.
+- **View & Content controls**: Profile (`(unsaved)` or a saved view), Save and `⋯` (Save as, Undo, Rename, Delete, Export, Import), **Sections** (a checklist, grouped by column, that hides or shows any subsection or whole column, showing how many are hidden; indented entries are parts of the entry above them — Admission, Allergy / Diet block, Vitals, Ventilation, Volume, Trends, Labs — and a parent or a column disappears by itself when every one of its parts is unchecked; choices and dragged column widths are remembered by the browser), **Fields** (the Fields menu: add an extra per-patient field in the Snapshot — Dispo, Code status override, … — or remove one; Forget typed data erases every value and note this browser holds), **Status rail** (shows or collapses the floating **Team status rail** on screen), **Building legend** (toggles the **Building legend** bar above the table, mapping the report's units in their unit colors to their buildings from `unit_locations.json`; printed when shown), **+ Blank patient**, Inspect.
+- **Page & Print controls**: Paper (Legal or Letter, then Landscape or Portrait; legal landscape unless set), **B&W** (black and white: see README, Printing), **Print summary** (Off / By team, By unit, and By building once any unit has one in `unit_locations.json`: the **Breakdown** strip above the table, a Breakdown total, a Breakdown chip per group outlined in its color with the count of patients shown and printed, and a dashed Breakdown blank chip; printed when on), Optimize widths, Notes minimum width, Reset columns, **Print all** (restores every patient left out with Don't print), Print.
 
-Typed on the report (kept in this browser only, never in the report file): **Custom fields** in the Snapshot column,
-under Code status — one line per field, "<name> field" (e.g. Team field): a box with the values already typed on this
-report as suggestions; Enter goes to the same field of the next patient shown, Shift+Enter the previous. **Typed notes**
-is a box filling the Notes column. Printed, each prints as plain text; an empty field is left out and empty Notes stay
-blank for handwriting. Which fields exist is a browser preference (`cores-report-fields-v1`); the values are patient
-data (`cores-report-data-fields-v1`, `cores-report-data-notes-v1`), keyed by MRN: field values carry over to later
-reports of the same patient, Notes only to reports of the same day. Values are dropped once their patient has not been
-on a report for 60 days (Notes 14).
+On screen, the **Team status rail** floats along the right margin (collapsible into a compact edge tab): tabs switch between **Teams**, **Units**, and **Buildings**, with a census and acuity header (printing count, Unstable / Watcher / Stable badges, vented, drips and open-task counts), one color-coded **Status rail card** per group (clicking a card filters the report to that group, while keeping sibling groups clickable), and a synced Print strip selector.
+
+Typed on the report (kept in this browser only, never in the report file): each row's **Team chip** sits immediately to the right of the Location block (filled from CORES's team when the capture carries one, click to edit inline with autocomplete suggestions, Enter goes to the next patient's Team chip and Shift+Enter the previous; clearing a typed override restores CORES's team, and an unassigned `+ Team` chip is left out in print), **Custom fields** in the Snapshot column under Code status for any extra fields added in the Fields menu, and **Typed notes** filling the Notes column. Printed, each prints cleanly without form chrome; empty fields are left out and empty Notes stay blank for handwriting. Which extra fields exist is a browser preference (`cores-report-fields-v1`); the values are patient data (`cores-report-data-fields-v1`, `cores-report-data-notes-v1`), keyed by MRN: field values carry over to later reports of the same patient, Notes only to reports of the same day. Values are dropped once their patient has not been on a report for 60 days (Notes 14).
 
 The report is set in the UAB Medicine brand (dpo.uab.edu/brandguide/uab-medicine): UAB Green `#1a5632` is the primary
 color, Healing Teal `#007580` the secondary, Trust Teal `#68c6b8` and its tints the only accents, no gold; Aktiv Grotesk
 where it is installed, else Arial. The **Report header** is a green band — a "UAB Medicine · CORES Daily Report" eyebrow
 and the Current service / team in a teal tint, the Source report format in white, the CONFIDENTIAL line in white, a
-Healing Teal rule under it — the column headers are a green band with white text, the toolbar a light teal tint with a
+Healing Teal rule under it — the column headers are a green band with white text, the control deck a light teal tint with a
 green Print button, and each Patient block ends in a green rule. Section headings (VITALS, VOLUME, ADMISSION, TASKS, …)
 are green capitals with no rule under them; a thin rule divides the sections of a cell from each other. Clinical signals
 keep their own colors: red for an abnormal value or an allergy, amber for a Watcher, the unit palette for Location
-blocks; the time since a PRN's last dose is teal. B&W takes all of it to black on white.
+blocks, the team palette for Team chips; the time since a PRN's last dose is teal. B&W takes all of it to black on white.
 
 Each patient is a **Patient block**, one row: Snapshot column (header "Snapshot"; the Location block, a unit / room-bed chip
-outlined and lettered in that unit's color, then 8 px to its right the Patient name, last name and comma on the
+outlined and lettered in that unit's color, immediately to its right the prominent **Team chip** in that team's color, then the Patient name, last name and comma on the
 first line, first name and MI on the second, and the Isolation tag (a Lucide biohazard icon in a box, red, black in B&W; hover
 shows the isolation text) to the right of the name when the patient is on isolation; then the Severity chip, and
 the Allergy / Diet block, then Admission, Patient summary, Status lines, Tasks and Situational Awareness — the
@@ -208,11 +195,10 @@ Unit colors (`UNIT_PALETTE` in `cores_report.py`): MICU, MCCU, CCU, ICVU, NICU, 
 same color (`UNIT_PINNED`); any other unit gets a color no other unit on that report has, starting from one picked
 from its name, so it can differ from day to day. Past thirteen units two unpinned units share a color, never a pinned
 unit's. A chip with no unit is gray. In a Snapshot column too narrow
-for the chip and the name side by side, the name moves under the chip.
-Inside them: Location block (Unit, Room, Bed), Severity chip, Isolation tag (boxed biohazard icon), Patient name (Last name, First name
+for the chips and the name side by side, the name moves under the chips.
+Inside them: Location block (Unit, Room, Bed), Team chip, Severity chip, Isolation tag (boxed biohazard icon), Patient name (Last name, First name
 and MI), MRN and Date of birth on one line ("MRN … | DOB …", labels bold, values plain),
-Age, Sex, Code status, **Building** ("Building North Pavilion", the unit's building from `unit_locations.json`, no floor, with
-" ?" after one not yet confirmed; only when the unit has one), Admission ("Dx: …", the Admit diagnosis with the `ADMIT:` prefix stripped; "Date: MM/DD/YY (LOS n days)", the Admit date
+Age, Sex, Code status, Admission ("Dx: …", the Admit diagnosis with the `ADMIT:` prefix stripped; "Date: MM/DD/YY (LOS n days)", the Admit date
 and Length of stay; only the labels bold),
 Patient summary, Status lines, Allergy / Diet block (Allergies — "No Known Medication Allergies" or "No Known Drug
 Allergies" shown as NKDA, alone or in a list ("NKA, NKDA"); search finds either form — Diet — each diet order up to its

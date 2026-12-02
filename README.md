@@ -265,9 +265,7 @@ take fewer lines and more of them fit on a page.
 ## Unit locations
 
 `unit_locations.json` maps each unit, exactly as CORES prints it (`MICU`, `MCCU`, `UED` …), to where it is, in a few
-words such as `North Pavilion` (the building, no floor). A unit with a location gets a **Building** line in each patient's Snapshot (it can be hidden
-in *Sections*), its location in the Location block's tooltip and in the Unit filter, and the toolbar's Breakdown gains
-*By building*, which counts patients per building. Search finds patients by location too.
+words such as `North Pavilion` (the building, no floor). Units with a location appear in the toggleable **Building legend** bar above the table (printed when shown), in the Location block's tooltip, in the Unit and Building filters, in the floating **Status rail**, and in Print summary > *By building*, which counts patients per building. Search finds patients by location too.
 
 ```json
 "MICU": {"location": "North Pavilion", "verified": true}

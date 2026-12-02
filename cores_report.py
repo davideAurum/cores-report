@@ -4,13 +4,13 @@ Usage:
   python cores_report.py "CORES report 281 2026-09-16 0715.html" [out.html] [--letter|--legal] [--portrait] [--bw]   # parse + render
   python cores_report.py data.json [out.html] [--letter|--legal] [--portrait] [--bw]                                   # from saved JSON
 --letter / --legal start the report on that paper (legal unless told), --portrait in portrait, --bw in black and white
-(all can be changed in its toolbar). Units listed in unit_locations.json get their building in the Snapshot.
+(all can be changed in its control deck). Units listed in unit_locations.json appear in the optional Building legend.
 
-Each patient is a block: Snapshot (identity, allergies, Admission, Patient summary, Tasks, Situational Awareness,
-in two columns) | Data (Vitals · Vent · Volume · Labs · Lines) | Meds | Notes (typed, else blank for handwriting).
-Click a column header to sort; use the toolbar to filter. Hidden patients are not printed. Designed for ~1000 px
-(letter landscape) and up. The toolbar's Paper switches pick letter or legal, landscape or portrait; Optimize widths picks the column widths
-that fit the shown patients on the fewest pages.
+Each patient is a block: Snapshot (location & team chips, identity, allergies, Admission, Patient summary, Tasks,
+Situational Awareness, in two columns) | Data (Vitals · Vent · Volume · Labs · Lines) | Meds | Notes (typed, else blank
+for handwriting). Click a column header to sort; use the control deck or floating status rail to filter. Hidden patients
+are not printed. Designed for ~1000 px (letter landscape) and up. The Paper switches pick letter or legal, landscape or
+portrait; Optimize widths picks the column widths that fit the shown patients on the fewest pages.
 The "Inspect" toggle shows the glossary name of any element on hover (names per REPORT_GLOSSARY.md).
 Opening the result with #print on the end of its URL brings up the print dialog at once (cores.py uses this).
 """
@@ -158,8 +158,8 @@ def unit_colors(units):
 # Toggleable parts of the page, grouped for the Sections menu. Names are the data-name attributes in the markup;
 # entries ending in ' column' hide a whole column (header, cells and width).
 SECTIONS = [
-    ('Snapshot', ['Location block', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth', 'Code status',
-                  'Building', 'Custom fields', 'Allergy / Diet block', 'Allergies', 'Diet', 'TF', 'Restraints']),
+    ('Snapshot', ['Location block', 'Team chip', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth',
+                  'Code status', 'Custom fields', 'Allergy / Diet block', 'Allergies', 'Diet', 'TF', 'Restraints']),
     ('Hospital Summary', ['Admission', 'Admit diagnosis', 'Admit date', 'Length of stay', 'Patient summary', 'Status lines']),
     ('Vitals', ['Vitals', 'O2 delivery', 'Ventilation', 'Vent settings', 'Vent measurements', 'Blood gas',
                 'Volume', 'Volume chart', 'Net I&O since admission', 'Tubes / Lines / Drains']),
@@ -178,8 +178,8 @@ COLPARTS = {
     'Volume': ['Volume chart', 'Net I&O since admission'],
     'Trends': ['Glucose trend', 'Lactic acid trend'],
     'Labs': ['CBC fishbone', 'Coags fishbone', 'BMP fishbone', 'Ca/Mg/Phos fishbone', 'LFT fishbone', 'Other labs', 'Trends'],
-    'Snapshot column': ['Location block', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth', 'Code status',
-                        'Building', 'Custom fields', 'Allergy / Diet block', 'Admission', 'Patient summary', 'Status lines',
+    'Snapshot column': ['Location block', 'Team chip', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth',
+                        'Code status', 'Custom fields', 'Allergy / Diet block', 'Admission', 'Patient summary', 'Status lines',
                         'Tasks', 'Situational Awareness'],
     'Vitals column': ['Vitals', 'Ventilation', 'Volume', 'Labs', 'Tubes / Lines / Drains'],
     'Meds column': ['Infusions', 'Antibiotics', 'Scheduled', 'PRN'],
@@ -191,8 +191,8 @@ CSS = """
    Healing Teal #007580 (7714) the secondary; Trust Teal #68c6b8 and its tints are the only accents (used with the green,
    never alone, well under the guide's 10%), the grays are the guide's neutrals, and there is no gold. Type is Aktiv Grotesk
    where it is installed (an Adobe font), else the guide's substitute Arial. Clinical signals keep their own colors: red
-   for an abnormal value or an allergy, amber for a Watcher, the unit palette for location chips. B&W rules at the end take
-   all of it back to black. */
+   for an abnormal value or an allergy, amber for a Watcher, the unit palette for location chips, the team palette for team
+   chips. B&W rules at the end take all of it back to black. */
 :root{--ink:#1c1c1c;--mute:#6b6b6b;--line:#d1d3d4;--band:#f1f2f2;
  --uab-green:#1a5632;--teal:#007580;--trust:#68c6b8;--teal-30:#c0e4da;--teal-10:#e2f2ec;--lair:#033319;
  --accent:var(--uab-green);--alert:#d00000;--watch:#e08a00;--unstable:#b00020;--stable:var(--uab-green)}
@@ -200,29 +200,47 @@ CSS = """
 body{margin:0;padding:12px 16px;font:10.5px/1.3 "Aktiv Grotesk","Aktiv Grotesk Corp",Arial,sans-serif;color:var(--ink);background:#fff}
 h1{font-size:17px;line-height:1.2;margin:0;font-weight:600}
 /* Report header: a UAB Green band, the title in white and the team in a teal tint, a Healing Teal rule under it (printed in
-   color too; black on white in B&W); the eyebrow names the source */
-.rpt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:var(--uab-green);color:#fff;border-bottom:4px solid var(--teal);border-radius:3px 3px 0 0;padding:7px 12px;margin-bottom:8px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+   color too; black on white in B&W); on screen the categorized control deck attaches directly underneath */
+.rpt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:var(--uab-green);color:#fff;border-bottom:3px solid var(--teal);border-radius:4px 4px 0 0;padding:8px 12px;margin-bottom:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .rpt-head .eyebrow{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal-30);margin-bottom:2px}
 .rpt-head .team{color:var(--teal-30)}
 .rpt-head .meta{color:rgba(255,255,255,.88);text-align:right;font-size:9.5px;line-height:1.4} .rpt-head .meta b{color:#fff}
 .conf{font-weight:600;color:rgba(255,255,255,.88);letter-spacing:.3px;font-size:9.5px;margin-top:2px}
-.toolbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--teal-10);border:1px solid var(--teal-30);border-radius:4px;padding:6px 8px;margin-bottom:8px;font-size:10.5px}
-.toolbar label{display:flex;align-items:center;gap:4px;color:var(--mute)}
-.toolbar input[type=search]{width:220px;padding:3px 6px;border:1px solid var(--line);border-radius:3px;font:inherit}
-.toolbar input[type=number]{width:46px;padding:2px 4px;border:1px solid var(--line);border-radius:3px;font:inherit}
-.toolbar select{padding:2px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
-.toolbar button{padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;cursor:pointer} .toolbar button:hover{border-color:var(--uab-green)}
-.toolbar #print{background:var(--uab-green);color:#fff;border-color:var(--uab-green);font-weight:600} .toolbar #print:hover{background:var(--lair)}
+/* Categorized control deck attached beneath .rpt-head: Filter & Sort, View & Content, Page & Print */
+.toolbar{background:#f5faf8;border:1px solid var(--teal-30);border-top:0;border-radius:0 0 4px 4px;margin-bottom:8px;font-size:10.5px}
+.toolbar .cband{display:flex;align-items:center;gap:8px;padding:5px 10px}
+.toolbar .cband + .cband{border-top:1px solid #d7ece5}
+.toolbar .ctag{flex:none;width:88px;font-size:8.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--uab-green);user-select:none}
+.toolbar .cflow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;flex:1 1 auto;min-width:0}
+.toolbar .csep{width:1px;height:15px;background:var(--teal-30);flex:none}
+.toolbar .cpush{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.toolbar label{display:inline-flex;align-items:center;gap:3px;color:var(--mute);white-space:nowrap}
+.toolbar label.chk{color:var(--ink);cursor:pointer;padding:2px 5px;border:1px solid transparent;border-radius:3px}
+.toolbar label.chk:hover{background:rgba(26,86,50,.05)}
+.toolbar input[type=search]{width:154px;padding:3px 6px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
+.toolbar input[type=number]{width:46px;padding:2px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
+.toolbar select{padding:2px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff;color:var(--ink)}
+.toolbar .cband:first-child select{max-width:104px} .toolbar #f-sev,.toolbar #f-o2{max-width:82px}
+.toolbar button{padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap;transition:border-color .12s,background-color .12s}
+.toolbar button:hover:not(:disabled){border-color:var(--uab-green)}
+.toolbar button:disabled{opacity:.45;cursor:default}
+.toolbar button.tbtn.on{background:var(--teal-10);border-color:var(--teal);color:var(--lair);font-weight:600}
+.toolbar #reset.active{border-color:var(--teal);color:var(--teal);font-weight:600}
+.toolbar #print{background:var(--uab-green);color:#fff;border-color:var(--uab-green);font-weight:600;padding:3px 12px}
+.toolbar #print:hover{background:var(--lair)}
+.toolbar #unhide[hidden]{display:none}
 .toolbar input:focus-visible,.toolbar select:focus-visible,.toolbar button:focus-visible,.secmenu summary:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
-.toolbar .count{margin-left:auto;color:var(--mute)}
-.secmenu{position:relative} .secmenu summary{list-style:none;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;user-select:none}
+.toolbar .count{color:var(--mute);font-weight:500;white-space:nowrap}
+.secmenu{position:relative} .secmenu summary{list-style:none;padding:3px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;user-select:none;white-space:nowrap}
+.secmenu summary:hover{border-color:var(--uab-green)}
+.secmenu summary.has-hid{background:var(--teal-10);border-color:var(--teal);color:var(--lair);font-weight:600}
 .secmenu summary::-webkit-details-marker{display:none}
 .secmenu .menu{position:fixed;left:8px;right:8px;top:60px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;max-height:calc(100vh - 80px);overflow:auto;max-width:1100px;margin:0 auto}
 .secmenu .grp{margin-bottom:6px} .secmenu .grp-t{font-weight:700;color:var(--accent);margin-bottom:2px;border-bottom:2px solid var(--teal)}
 .secmenu label{display:block;color:var(--ink);white-space:nowrap;padding:1px 0} .secmenu label.sub{padding-left:14px;color:var(--mute)} .secmenu label input{margin:0 4px 0 0;vertical-align:-1px}
 .secmenu .menu-foot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px} .secmenu .menu-foot button{padding:2px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;font:inherit;cursor:pointer}
 /* saved views: a profile <select>, Save, and a small menu with the rest */
-.secmenu .pmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:6px 8px;display:flex;flex-direction:column;gap:4px;width:220px}
+.secmenu .pmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:6px 8px;display:flex;flex-direction:column;gap:4px;width:220px}
 .secmenu .pmenu button{text-align:left} .secmenu .pmenu .note{color:var(--mute);border-top:1px solid var(--line);padding-top:4px;white-space:normal}
 table.rpt{width:100%;border-collapse:collapse;table-layout:fixed}
 .rpt > thead > tr > th,.rpt > tbody > tr > td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left;overflow:hidden}
@@ -238,11 +256,24 @@ body.resizing{cursor:col-resize;user-select:none}
 .rpt > tbody.blk > tr.main > td{border-bottom:0}
 .rpt > tbody.blk{border-bottom:2px solid var(--accent)}
 .rpt > tbody.hide{display:none}
-/* Location block left, name 8px to its right; in a column too narrow for both the name goes under the chip */
-.pthead{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-bottom:3px}
+/* Location chip left, prominent Team chip immediately to its right (.ptchips), then Patient name */
+.pthead{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-bottom:3px}
+.ptchips{display:inline-flex;align-items:stretch;gap:5px;max-width:100%;min-width:0;flex:0 1 auto}
 .pthead .name{flex:0 1 auto;min-width:0;margin:0;line-height:1.2;overflow-wrap:break-word} .pthead .name > span{display:block}
-.bedchip{flex:none;min-width:44px;padding:2px 3px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.1;font-weight:700;color:var(--unit,var(--mute))}
+.bedchip{flex:none;min-width:44px;padding:2px 4px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.1;font-weight:700;color:var(--unit,var(--mute));display:inline-flex;flex-direction:column;justify-content:center}
 .bedchip .u{display:block;font-size:10px;letter-spacing:.4px} .bedchip .rb{display:block;font-size:11.5px}
+.teamchip{flex:0 1 auto;min-width:0;max-width:145px;padding:1.5px 6px 1.5px 5px;border:1.5px solid var(--tc,var(--teal));border-left-width:3.5px;border-radius:4px;background:color-mix(in srgb,var(--tc,var(--teal)) 9%,#fff);color:var(--tc,var(--teal));line-height:1.08;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.teamchip:hover{background:color-mix(in srgb,var(--tc,var(--teal)) 16%,#fff)}
+.teamchip:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
+.teamchip .tc-face{display:block;min-width:0}
+.teamchip .tc-ey{display:block;font-size:7.5px;font-weight:700;letter-spacing:.45px;text-transform:uppercase;opacity:.84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamchip .tc-val{display:block;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamchip.empty{border:1px dashed var(--line);border-left-width:1px;background:transparent;color:var(--mute);padding:2px 6px}
+.teamchip.empty:hover{border-color:var(--uab-green);color:var(--uab-green);background:var(--teal-10)}
+.teamchip .tc-add{font-size:9.5px;font-weight:500;white-space:nowrap}
+.teamchip .tcin{display:none;width:104px;min-width:78px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;outline:0}
+.teamchip.editing{background:#fff;border-color:var(--uab-green);border-left-width:3.5px;box-shadow:0 0 0 2px rgba(26,86,50,.18)}
+.teamchip.editing .tc-face{display:none} .teamchip.editing .tcin{display:block}
 .pttags{margin:3px 0 0} .pttags .sev{margin-right:4px}
 .adm div{margin:0 0 1px}
 .sev{display:inline-block;padding:1px 7px;border-radius:9px;font-weight:700;font-size:9.5px;color:#fff;background:var(--mute);margin:2px 0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -293,7 +324,7 @@ p{margin:0 0 4px} ul{margin:0;padding-left:14px} li{margin:0 0 2px}
 /* its sections are ruled off from each other and, the first one shown too, from the identity lines above them */
 .snap > .sec,.snap > .sec.lead,.snap-ghost > .sec,.snap-ghost > .sec.lead{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
 .abn{color:var(--alert)}
-/* Isolation: a biohazard icon right of the name, the two kept together (they go under the chip together) */
+/* Isolation: a biohazard icon right of the name, the two kept together (they go under the chips together) */
 .pthead .nameiso{display:flex;align-items:center;gap:3px;min-width:0} .iso{flex:none;color:var(--unstable);border:1.5px solid currentColor;border-radius:3px;padding:1px} .iso svg{display:block}
 .lines{padding-left:12px;font-size:9.5px;color:var(--ink)} .lines li{margin:0} .lines .days{color:var(--mute);font-size:9px}
 .vitl .vi{white-space:nowrap} .vitl .vi:not(:last-child)::after{content:"|";margin:0 4px;color:var(--mute)} .vitl .vi.endvis::after{content:none} .vitl .unit{color:var(--mute)}
@@ -323,43 +354,91 @@ body.inspect .insp-hl{outline:2px solid var(--trust);outline-offset:1px;backgrou
 #insp-tip{position:fixed;z-index:99;background:var(--lair);color:#fff;font-size:11px;padding:3px 8px;border-radius:3px;pointer-events:none;display:none;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #insp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:var(--uab-green);color:#fff;font-size:12px;padding:6px 12px;border-radius:4px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .foot{color:var(--mute);font-size:9px;margin-top:8px;text-align:center}
-.toolbar .optmsg{color:var(--mute)}
-/* Fields typed on the report (Team and the user's own, in the Snapshot) and typed Notes. On screen each is a borderless
-   box with a dotted underline; printed (and in Optimize widths' copy) the box gives way to its text, an empty field is
-   left out and empty Notes stay blank for handwriting */
-.ufields{margin:2px 0 0} .uf{display:flex;align-items:baseline;gap:4px} .uf b{flex:none;font-weight:600}
+.toolbar .optmsg{color:var(--mute);font-size:9.5px}
+/* Extra custom fields typed on the report (Dispo, …, in the Snapshot) and typed Notes. Team has its own chip above. */
+.ufields{margin:2px 0 0} .ufields:empty{display:none} .uf{display:flex;align-items:baseline;gap:4px} .uf b{flex:none;font-weight:600}
 .ufin{flex:1 1 auto;min-width:0;width:100%;border:0;border-bottom:1px dotted var(--line);background:transparent;font:inherit;color:inherit;padding:0 1px}
-.ufin:hover{border-bottom-color:var(--mute)} .uf.auto .ufin{color:#3c4a57} .ufin:focus,.notein:focus{outline:2px solid var(--trust);outline-offset:0}
+.ufin:hover{border-bottom-color:var(--mute)} .ufin:focus,.notein:focus{outline:2px solid var(--trust);outline-offset:0}
 .ufin::placeholder,.notein::placeholder{color:#b5b5b5}
 .ufv,.notetxt{display:none} .notetxt{white-space:pre-wrap;overflow-wrap:break-word}
 .notein{display:block;width:100%;min-height:42px;border:0;background:transparent;font:inherit;color:inherit;padding:0;resize:none;overflow:hidden}
 .notein:hover{background:rgba(104,198,184,.08)}
-.pm .ufin,.pm .notein,.pm .uf.blank{display:none} .pm .ufv{display:inline} .pm .notetxt{display:block}
-.fieldmenu .menu{display:block;right:auto;width:290px;max-width:calc(100vw - 16px)}
-.fieldmenu .grp-t{margin-bottom:4px} .fieldmenu .frow{display:flex;align-items:center;gap:6px;padding:2px 0}
+.pm .ufin,.pm .notein,.pm .uf.blank,.pm .teamchip.empty,.pm .teamchip .tcin{display:none!important}
+.pm .teamchip.editing .tc-face{display:block!important} .pm .ufv{display:inline} .pm .notetxt{display:block}
+.fieldmenu .menu{display:block;right:auto;width:300px;max-width:calc(100vw - 16px)}
+.fieldmenu .grp-t{margin-bottom:4px} .fieldmenu .fhint{color:var(--mute);font-size:9.5px;margin-bottom:5px;white-space:normal}
+.fieldmenu .frow{display:flex;align-items:center;gap:6px;padding:2px 0}
 .fieldmenu .frow span{flex:1} .fieldmenu .frow button{padding:0 6px;border:1px solid var(--line);border-radius:3px;background:#fff;font:inherit;cursor:pointer}
 .fieldmenu .menu-foot{display:flex;gap:6px;margin-top:6px} .fieldmenu #f-new{flex:1;padding:2px 5px;border:1px solid var(--line);border-radius:3px;font:inherit}
-/* Black and white (toolbar B&W, or the black_and_white setting): nothing told apart by color alone. Headings, chips and
-   tags go black; abnormal vitals bold and underlined, abnormal labs keep their ▲/▼ arrows (black); severity by fill
-   (Unstable black, Watcher gray, Stable white); highlighted meds underlined; Volume chart intake dark, urine mid-gray,
-   other output hatched */
-body.bw{--accent:#000;--watch:#000;--unstable:#000;--stable:#000;--teal:#000;--alert:#000}
-body.bw .rpt-head{background:#fff;color:#000;border-bottom:2px solid #000;border-radius:0;padding-left:0;padding-right:0}
-body.bw .rpt-head .eyebrow,body.bw .rpt-head .team,body.bw .conf{color:#000} body.bw .rpt-head .meta{color:#444} body.bw .rpt-head .meta b{color:#000}
-body.bw .rpt thead th{background:#ececec;color:#000;border-color:var(--line)} body.bw .rpt thead th[data-key]:hover{background:#ddd} body.bw .rpt thead th .dir{color:#000}
-body.bw .bedchip{border-color:#000;color:#000} body.bw .care .allergies{color:#000;font-weight:700}
-body.bw .abn{color:#000;font-weight:700;text-decoration:underline} body.bw .labarr{color:#000} body.bw tspan[class^="lab-"]{fill:#000}
-body.bw .sev{background:#fff;color:#000;border:1px solid #000;padding:0 6px} body.bw .sev-watch{background:#c8c8c8} body.bw .sev-unstable{background:#000;color:#fff}
-body.bw .hi .drug{text-decoration:underline}
-body.bw .bar-in{fill:#3a3a3a} body.bw .bar-ur{fill:#9a9a9a} body.bw .bar-ot{fill:url(#bw-hatch);fill-opacity:1;stroke:#444;stroke-width:.6}
-/* Breakdown above the table (toolbar Breakdown): a chip per unit (or team) outlined in its color with the count of the
-   patients shown and printed; printed when on */
+/* Optional Building legend above the table (toggled in View & Content; printed when visible) */
+.bleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 6px;padding:4px 8px;background:#f8faf9;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:3px;font-size:9.5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bleg[hidden]{display:none}
+.bleg .bl-t{font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.6px;font-size:9px;margin-right:2px}
+.bleg .bl-g{display:inline-flex;align-items:center;gap:4px;padding-right:8px;border-right:1px solid var(--line)}
+.bleg .bl-g:last-child{border-right:0;padding-right:0}
+.bleg .bl-b{font-weight:600;color:var(--ink);cursor:pointer;border-radius:2px;padding:0 2px}
+.bleg .bl-b:hover{color:var(--uab-green);text-decoration:underline}
+.bleg .bl-b.on{background:var(--teal-10);color:var(--lair);text-decoration:underline}
+.bleg .bl-u{display:inline-block;padding:0 4px;border:1.5px solid var(--unit,var(--mute));border-radius:3px;font-size:8.5px;font-weight:700;line-height:1.3;color:var(--unit,var(--mute));background:#fff;cursor:pointer}
+.bleg .bl-u.on{background:var(--unit,var(--mute));color:#fff}
+.bleg .bl-un{color:var(--mute);font-style:italic}
+/* Print summary strip above the table (Print summary in Page & Print / Status rail): printed when on */
 .brk{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:0 0 6px;font-size:10px}
 .brk[hidden]{display:none}
 .brk .brk-t{font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;font-size:9.5px;margin-right:2px}
 .brk .bk{display:inline-flex;gap:4px;align-items:baseline;padding:0 7px;border:1.5px solid var(--unit,var(--mute));border-radius:9px;color:var(--unit,var(--mute));font-weight:700;white-space:nowrap}
 .brk .bk b{color:var(--ink)} .brk .bk.tot{border-color:var(--ink);color:var(--ink)} .brk .bk.bl{border-style:dashed}
+/* Floating Team Status rail (screen only): collapsible sticky side rail with Teams / Units / Buildings census & click-to-filter */
+.srail{position:fixed;top:12px;right:12px;width:238px;max-height:calc(100vh - 24px);z-index:16;background:#fff;border:1px solid var(--line);border-top:3px solid var(--uab-green);border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.13);display:flex;flex-direction:column;font-size:10px;overflow:hidden}
+.srail[hidden],.rail-tab[hidden]{display:none!important}
+.srail-hd{background:var(--uab-green);color:#fff;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.srail-hd .sr-t{font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.srail-hd .sr-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:3px;padding:1px 6px;font:inherit;font-size:11px;line-height:1.2;cursor:pointer}
+.srail-hd .sr-x:hover{background:rgba(255,255,255,.28)}
+.srail-tabs{display:flex;background:var(--teal-10);border-bottom:1px solid var(--teal-30);padding:3px;gap:2px}
+.srail-tabs button{flex:1;padding:3px 4px;border:0;border-radius:3px;background:transparent;color:var(--mute);font:inherit;font-size:9.5px;font-weight:600;cursor:pointer}
+.srail-tabs button:hover{color:var(--ink)}
+.srail-tabs button.on{background:#fff;color:var(--uab-green);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.srail-kpi{padding:6px 8px;border-bottom:1px solid var(--line);background:#fafcfc}
+.srail-kpi .kpi-main{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:4px}
+.srail-kpi .kpi-n{font-size:13px;font-weight:700;color:var(--ink)}
+.srail-kpi .kpi-sub{font-size:9px;color:var(--mute)}
+.srail-kpi .kpi-tags{display:flex;flex-wrap:wrap;gap:3px 5px;align-items:center}
+.srail-kpi .kp{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;padding:0 5px;border-radius:8px;background:var(--band);color:var(--ink)}
+.srail-kpi .kp.u{background:#fdecea;color:var(--unstable)} .srail-kpi .kp.w{background:#fff4db;color:#945900} .srail-kpi .kp.s{background:var(--teal-10);color:var(--uab-green)}
+.srail-list{padding:6px;overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:5px}
+.rcard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:3.5px solid var(--rc,var(--mute));border-radius:4px;padding:5px 7px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .12s,box-shadow .12s,opacity .12s}
+.rcard:hover{border-color:var(--rc,var(--uab-green));opacity:1!important}
+.rcard.active{border-color:var(--rc,var(--uab-green));background:color-mix(in srgb,var(--rc,var(--uab-green)) 8%,#fff);box-shadow:0 0 0 1px var(--rc,var(--uab-green))}
+.rcard.dim{opacity:.64}
+.rcard .rc-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:3px}
+.rcard .rc-nm{font-weight:700;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.rcard .rc-ct{font-weight:700;font-size:11.5px;color:var(--rc,var(--ink));flex:none}
+.rcard .rc-bar{display:flex;height:3px;border-radius:2px;overflow:hidden;background:var(--band);margin-bottom:3px;gap:1px}
+.rcard .rc-bar i{display:block;height:100%}
+.rcard .rc-meta{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:8.8px;color:var(--mute)}
+.rcard .rc-meta .mu{color:var(--unstable);font-weight:600} .rcard .rc-meta .mw{color:#9a5d00;font-weight:600} .rcard .rc-meta .ms{color:var(--uab-green);font-weight:600}
+.srail-ft{padding:5px 8px;border-top:1px solid var(--line);background:#f8faf9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;font-size:9.5px;color:var(--mute)}
+.srail-ft select{padding:1px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff;color:var(--ink)}
+.srail-ft .sr-clr{padding:1px 6px;border:1px solid var(--teal);border-radius:3px;background:#fff;color:var(--teal);font:inherit;font-weight:600;cursor:pointer}
+.rail-tab{position:fixed;right:0;top:92px;z-index:16;background:var(--uab-green);color:#fff;border:1px solid var(--lair);border-right:0;border-radius:5px 0 0 5px;padding:6px 8px;font:inherit;font-size:10px;font-weight:600;cursor:pointer;box-shadow:-2px 3px 10px rgba(0,0,0,.16);display:flex;align-items:center;gap:5px}
+.rail-tab:hover{background:var(--lair)}
+.rail-tab .rt-ct{background:rgba(255,255,255,.2);padding:0 5px;border-radius:8px;font-size:9.5px}
+/* Black and white (B&W, or the black_and_white setting): nothing told apart by color alone */
+body.bw{--accent:#000;--watch:#000;--unstable:#000;--stable:#000;--teal:#000;--alert:#000}
+body.bw .rpt-head{background:#fff;color:#000;border-bottom:2px solid #000;border-radius:0;padding-left:0;padding-right:0}
+body.bw .rpt-head .eyebrow,body.bw .rpt-head .team,body.bw .conf{color:#000} body.bw .rpt-head .meta{color:#444} body.bw .rpt-head .meta b{color:#000}
+body.bw .rpt thead th{background:#ececec;color:#000;border-color:var(--line)} body.bw .rpt thead th[data-key]:hover{background:#ddd} body.bw .rpt thead th .dir{color:#000}
+body.bw .bedchip{border-color:#000;color:#000}
+body.bw .teamchip{border-color:#000;color:#000;background:#efefef} body.bw .teamchip.empty{background:transparent;border-color:#777;color:#555}
+body.bw .bleg{background:#fff;border-color:#000} body.bw .bleg .bl-u{border-color:#000;color:#000} body.bw .bleg .bl-u.on{background:#000;color:#fff}
+body.bw .care .allergies{color:#000;font-weight:700}
+body.bw .abn{color:#000;font-weight:700;text-decoration:underline} body.bw .labarr{color:#000} body.bw tspan[class^="lab-"]{fill:#000}
+body.bw .sev{background:#fff;color:#000;border:1px solid #000;padding:0 6px} body.bw .sev-watch{background:#c8c8c8} body.bw .sev-unstable{background:#000;color:#fff}
+body.bw .hi .drug{text-decoration:underline}
+body.bw .bar-in{fill:#3a3a3a} body.bw .bar-ur{fill:#9a9a9a} body.bw .bar-ot{fill:url(#bw-hatch);fill-opacity:1;stroke:#444;stroke-width:.6}
 body.bw .brk .bk{border-color:#000;color:#000}
+body.bw .srail{border-top-color:#000} body.bw .srail-hd,body.bw .rail-tab{background:#222;border-color:#000}
 /* per-patient controls (screen only): Don't print / Print again, + Blank below, and Remove on a blank block */
 .ptctl{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .ptctl button{padding:0 5px;font:inherit;font-size:9px;line-height:14px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--mute);cursor:pointer}
@@ -375,11 +454,13 @@ body.bw .brk .bk{border-color:#000;color:#000}
 .pm{position:absolute;left:-30000px;top:0;font-size:9px;line-height:1.22;background:#fff}
 .pm .rpt thead th{position:static} .pm .rpt > thead > tr > th,.pm .rpt > tbody > tr > td{padding:3px 5px} .pm .pmw{display:flow-root}
 .pm .rpt > tbody > tr > td.snapcell{padding:0} .pm .snap,.pm .snap-ghost{padding:3px 5px}
-@media screen{body{background:#e6e7e8}.page{background:#fff;padding:14px 18px;box-shadow:0 0 6px rgba(0,0,0,.15);max-width:1800px;margin:0 auto}}
+@media screen{body{background:#e6e7e8}body.rail-open{padding-right:262px}.page{background:#fff;padding:14px 18px;box-shadow:0 0 6px rgba(0,0,0,.15);max-width:1800px;margin:0 auto}}
 @media print{
   body{padding:0;font-size:9px;line-height:1.22}
   .page{padding:0}
-  .toolbar,#insp-tip,#insp-toast,.rz,.noprint,.rpt > tbody.pxh{display:none!important}
+  .rpt-head{margin-bottom:8px;border-bottom-width:4px}
+  .toolbar,#insp-tip,#insp-toast,.rz,.noprint,.srail,.rail-tab,.rpt > tbody.pxh,.teamchip.empty,.teamchip .tcin{display:none!important}
+  .teamchip.editing .tc-face{display:block!important}
   .ufin,.notein,.uf.blank{display:none!important} .ufv{display:inline} .notetxt{display:block}
   .bname{border-bottom:0} .bname:empty::before{content:none}
   .rpt thead{display:table-header-group} .rpt thead th{position:static}
@@ -394,6 +475,8 @@ body.bw .brk .bk{border-color:#000;color:#000}
 JS = """
 (function(){
   const table=document.getElementById('rpt'), rows=[...table.querySelectorAll('tbody.blk')];
+  const isBlank=r=>r.classList.contains('blank');
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
   // the Snapshot's hidden balanced copy (see .snap-ghost in the CSS), remade whenever the Snapshot's content changes
   function ghost(td){
     const sn=td.querySelector(':scope > .snap'); if(!sn)return;
@@ -411,17 +494,57 @@ JS = """
     return x;
   }
   function fit(sn){stretch(sn,'--sgx');}
-  // refit a Snapshot when its size changes, then once more when the layout has settled (other cells resizing after it,
-  // e.g. Notes growing to the new width, can leave it spilling again)
   let settle=0; const refit=()=>{clearTimeout(settle); settle=setTimeout(()=>table.querySelectorAll('td.snapcell > .snap').forEach(sn=>{if(spills(sn))fit(sn);}),80);};
   if(window.ResizeObserver){const ro=new ResizeObserver(es=>{es.forEach(x=>fit(x.target)); refit();}); table.querySelectorAll('td.snapcell > .snap').forEach(sn=>ro.observe(sn));}
-  // printing: lay out a copy as it prints (paper width, print font and padding: the .pm rules) and mark the Snapshots
-  // that would spill there
+  // Storage helpers & display state
+  const DAY=table.dataset.day||'', NOW=Date.now(), DAYMS=864e5, NOTEAM=' ', NOBLDG=' ';
+  const load=(k,d)=>{try{const s=JSON.parse(localStorage.getItem(k)||'null'); return s&&typeof s==='object'?s:d;}catch(e){return d;}};
+  const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const save=store;
+  const UNITC=__UNITCOLORS__, PAPERS=__PAPERS__, DEFW=__DEFW__, COLPARTS=__COLPARTS__;
+  const TEAM_PALETTE=['#006978','#1e4db7','#26633a','#6b2d7b','#8c4a08','#0369a1','#3b3f9c','#9d174d','#4d6b00','#2c5263'];
+  let teamColorMap={};
+  function rebuildTeamColors(teams){
+    teamColorMap={}; const used=new Set(), n=TEAM_PALETTE.length;
+    teams.forEach(t=>{
+      let h=0; for(let i=0;i<t.length;i++)h=((h<<5)-h+t.charCodeAt(i))|0;
+      let k=((h%n)+n)%n;
+      for(let s=0;s<n;s++){const idx=(k+s)%n; if(!used.has(idx)){used.add(idx); teamColorMap[t]=TEAM_PALETTE[idx]; return;}}
+      teamColorMap[t]=TEAM_PALETTE[k];
+    });
+  }
+  const teamColor=t=>teamColorMap[t]||'';
+  // Paper, orientation, B&W, and hidden sections
+  const cols=[...table.querySelectorAll('colgroup col')], ths=[...table.querySelectorAll('thead th')];
+  const COLNAME=ths.map(th=>th.dataset.name.replace(' header',' column'));
+  const KEYS='cores-report-hidden-v1', KEYO='cores-report-orient-v1', KEYPS='cores-report-paper-v1', KEYB='cores-report-bw-v1';
+  const paperSel=document.getElementById('paper'), orientSel=document.getElementById('orient'), pageSz=document.getElementById('pagesz'), optMsg=document.getElementById('opt-msg');
+  let paper=paperSel.value, orient=orientSel.value, hidden=new Set();
+  try{const s=localStorage.getItem(KEYPS); if(s&&PAPERS[s])paper=s;}catch(e){}
+  try{const s=localStorage.getItem(KEYO); if(s==='portrait'||s==='landscape')orient=s;}catch(e){}
+  const defs=o=>DEFW[paper+' '+o];
+  const keyW=o=>paper==='letter'?(o==='portrait'?'cores-report-cols-portrait-v1':'cores-report-cols-v1'):'cores-report-cols-'+paper+'-'+o+'-v1';
+  function loadW(o){try{const s=JSON.parse(localStorage.getItem(keyW(o))||'null'); if(s&&s.d===defs(o).join()&&s.w&&s.w.length===cols.length)return s.w;}catch(e){} return defs(o).slice();}
+  let base=loadW(orient);
+  const bwBox=document.getElementById('bw');
+  let bw=document.body.classList.contains('bw');
+  try{const s=localStorage.getItem(KEYB); if(s==='1'||s==='0')bw=s==='1';}catch(e){}
+  const setBW=()=>{document.body.classList.toggle('bw',bw); bwBox.checked=bw;};
+  setBW();
+  bwBox.addEventListener('change',()=>{bw=bwBox.checked; setBW(); try{localStorage.setItem(KEYB,bw?'1':'0');}catch(e){}});
+  const RENAMED={'Patient column':'Snapshot column','Summary column':'Hospital Summary column','I&O':'Volume','I&O chart':'Volume chart','Labs column':'Labs'};
+  try{const s=JSON.parse(localStorage.getItem(KEYS)||'null'); if(Array.isArray(s))hidden=new Set(s.map(n=>RENAMED[n]||n).filter(n=>n!=='Building'&&n!=='Unit location'));}catch(e){}
+  const secStyle=document.createElement('style'); document.head.appendChild(secStyle);
+  function effHidden(){
+    const eff=new Set(hidden);
+    for(let changed=true;changed;){changed=false; for(const k in COLPARTS){const parts=COLPARTS[k]; if(!eff.has(k)&&parts.length&&parts.every(p=>eff.has(p))){eff.add(k);changed=true;}}}
+    return eff;
+  }
   function fitPrint(){
     const snaps=[...table.querySelectorAll('td.snapcell > .snap')];
-    const pw=PAPERS[paper].map(x=>(x-.6)*96), W=orient==='portrait'?pw[0]:pw[1];  // the printable width, as page() below
+    const pw=PAPERS[paper].map(x=>(x-.6)*96), W=orient==='portrait'?pw[0]:pw[1];
     const box=document.createElement('div'); box.className='pm'; box.style.width=W+'px';
-    const t=table.cloneNode(true); t.removeAttribute('id'); t.querySelectorAll('.noprint').forEach(x=>x.remove());
+    const t=table.cloneNode(true); t.removeAttribute('id'); t.querySelectorAll('.noprint,.teamchip.empty').forEach(x=>x.remove());
     box.appendChild(t); document.body.appendChild(box);
     try{[...t.querySelectorAll('td.snapcell > .snap')].forEach((sn,i)=>{const x=stretch(sn,'--pgx'), g=snaps[i].parentElement.querySelector(':scope > .snap-ghost');
       if(g){if(x)g.style.setProperty('--pgx',x+'px'); else g.style.removeProperty('--pgx');}});}
@@ -433,85 +556,20 @@ JS = """
     ms.forEach(m=>{const n=m.target.nodeType===1?m.target:m.target.parentElement, sn=n&&n.closest('.snap'); if(sn)dirty.add(sn.parentElement);});
     dirty.forEach(td=>{ghost(td); fit(td.querySelector(':scope > .snap'));}); dirty.clear();
   }).observe(table,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','value']});
-  const q=document.getElementById('q'), unit=document.getElementById('f-unit'), sev=document.getElementById('f-sev'),
-        o2=document.getElementById('f-o2'), tasks=document.getElementById('f-tasks'), cnt=document.getElementById('count'),
-        team=document.getElementById('f-team');
-  function apply(){
-    const t=q.value.trim().toLowerCase(); let n=0, real=0, nb=0, nx=0;
-    rows.forEach(r=>{
-      const d=r.dataset; let ok=true;
-      if(isBlank(r)){nb++; r.classList.remove('hide'); return;}  // a blank block is never filtered out
-      real++;
-      if(t && !d.text.includes(t) && !utext(r).includes(t)) ok=false;
-      if(unit.value && d.unit!==unit.value) ok=false;
-      if(sev.value && d.sev!==sev.value) ok=false;
-      if(o2.value && d.o2!==o2.value) ok=false;
-      if(team.value && fieldVal(r,'team').trim()!==team.value.trim()) ok=false;
-      if(tasks.checked && +d.tasks===0) ok=false;
-      r.classList.toggle('hide',!ok); if(ok){n++; if(r.classList.contains('pxh'))nx++;}
-    });
-    cnt.textContent='Showing '+n+' of '+real+' patients'+(nx?' ('+nx+' not printed)':'')+(nb?' + '+nb+' blank':'');
-    drawBreakdown();
-  }
-  [q,unit,sev,o2,tasks,team].forEach(el=>el.addEventListener('input',apply));
-  document.getElementById('reset').addEventListener('click',()=>{q.value='';unit.value='';sev.value='';o2.value='';team.value='';tasks.checked=false;apply();});
-  document.getElementById('print').addEventListener('click',()=>window.print());
-  // sorting
-  let cur={key:'location',dir:1};
-  function sortBy(key,dir){
-    const numeric=['los','age','sevrank','tasks','drips'].includes(key);
-    const uf=key.startsWith('uf:'), get=r=>uf?fieldVal(r,key.slice(3)).trim().toLowerCase():r.dataset[key]||'';  // uf: a typed field
-    const sorted=rows.filter(r=>!isBlank(r)).sort((a,b)=>{
-      let x=get(a), y=get(b);
-      if(numeric){x=+x||0;y=+y||0;return (x-y)*dir;}
-      if(uf&&!x!==!y)return x?-1:1;  // patients with nothing typed go last either way, by location
-      return x.localeCompare(y,undefined,{numeric:true})*dir||(uf?(a.dataset.location||'').localeCompare(b.dataset.location||'',undefined,{numeric:true}):0);
-    });
-    sorted.forEach(r=>table.appendChild(r));
-    placeBlanks();  // each blank block stays after the patient it was added after
-    document.querySelectorAll('th[data-key]').forEach(th=>{const s=th.querySelector('.dir'); s.textContent=(th.dataset.key===key)?(dir>0?'\\u25B2':'\\u25BC'):'';});
-  }
-  document.querySelectorAll('th[data-key]').forEach(th=>th.addEventListener('click',()=>{
-    if(document.getElementById('inspect').checked)return;
-    const key=th.dataset.key; cur.dir=(cur.key===key)?-cur.dir:1; cur.key=key; sortBy(key,cur.dir);
-    document.getElementById('sort').value=key;
-  }));
-  document.getElementById('sort').addEventListener('change',e=>{cur={key:e.target.value,dir:1};sortBy(cur.key,1);});
-  // inspect mode: hover shows the element's glossary name, click copies it
-  const insp=document.getElementById('inspect'), tip=document.getElementById('insp-tip'), toast=document.getElementById('insp-toast');
-  let hl=null;
-  const chain=el=>{const n=[];for(let p=el;p;p=p.parentElement){if(p.dataset&&p.dataset.name)n.unshift(p.dataset.name);}return n.join(' \\u203A ');};
-  insp.addEventListener('change',()=>{document.body.classList.toggle('inspect',insp.checked);if(!insp.checked){tip.style.display='none';if(hl){hl.classList.remove('insp-hl');hl=null;}}});
-  document.addEventListener('mousemove',e=>{
-    if(!insp.checked)return; const t=e.target.closest('[data-name]');
-    if(hl&&hl!==t)hl.classList.remove('insp-hl'); hl=t;
-    if(!t){tip.style.display='none';return;}
-    t.classList.add('insp-hl'); tip.textContent=chain(t); tip.style.display='block';
-    tip.style.left=Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-8)+'px'; tip.style.top=(e.clientY+16)+'px';
-  });
-  document.addEventListener('click',e=>{
-    if(!insp.checked||e.target.closest('.toolbar'))return; const t=e.target.closest('[data-name]'); if(!t)return;
-    e.preventDefault(); e.stopPropagation(); const n=chain(t);
-    if(navigator.clipboard)navigator.clipboard.writeText(n).catch(()=>{});
-    toast.textContent='Copied: '+n; toast.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>toast.style.display='none',2000);
-  },true);
-  // Fields typed on the report: Team and the user's own (Fields menu) in the Snapshot, and typed Notes. Which fields
-  // there are is a preference of this browser (cores-report-fields-v1); the values are patient data, kept apart under
-  // cores-report-data-* and keyed by MRN. A field's value follows the patient onto the next day's report; Notes belong
-  // to one day (MRN and report date), so yesterday's do not print today. A value whose patient has not been on a report
-  // for 60 days (Notes: 14) is dropped. None of it leaves this browser.
+  // Filter & Sort DOM references
+  const q=document.getElementById('q'), unit=document.getElementById('f-unit'), bldg=document.getElementById('f-bldg'),
+        sev=document.getElementById('f-sev'), o2=document.getElementById('f-o2'), tasks=document.getElementById('f-tasks'),
+        cnt=document.getElementById('count'), team=document.getElementById('f-team'), teamL=document.getElementById('f-team-l'),
+        sortSel=document.getElementById('sort'), resetBtn=document.getElementById('reset');
+  // Per-patient typed data: Team chip (prominent chip right of Location block), extra custom fields in Snapshot, and typed Notes
   const KEYF='cores-report-fields-v1', KEYV='cores-report-data-fields-v1', KEYN='cores-report-data-notes-v1';
-  const DAY=table.dataset.day||'', NOW=Date.now(), DAYMS=864e5, NOTEAM=' ';  // NOTEAM: the Team filter's "No team"
-  const load=(k,d)=>{try{const s=JSON.parse(localStorage.getItem(k)||'null'); return s&&typeof s==='object'?s:d;}catch(e){return d;}};
-  const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-  let fields=load(KEYF,null); fields=Array.isArray(fields)?fields.filter(f=>f&&f.id&&f.name):[{id:'team',name:'Team'}];
+  let fields=load(KEYF,null); fields=Array.isArray(fields)?fields.filter(f=>f&&f.id&&f.name&&f.id!=='team'):[];
   const vals=load(KEYV,{}), notesV=load(KEYN,{});
-  const pts=rows.filter(r=>r.dataset.pid), nkey=r=>r.dataset.pid+'|'+DAY;
+  const pts=rows.filter(r=>r.dataset.pid&&!isBlank(r)), nkey=r=>r.dataset.pid+'|'+DAY;
   pts.forEach(r=>{const v=vals[r.dataset.pid], n=notesV[nkey(r)]; if(v)v.t=NOW; if(n)n.t=NOW;});
   for(const k in vals)if(!(vals[k]&&vals[k].t>NOW-60*DAYMS))delete vals[k];
   for(const k in notesV)if(!(notesV[k]&&notesV[k].t>NOW-14*DAYMS))delete notesV[k];
   store(KEYV,vals); store(KEYN,notesV);
-  // a field's value: what was typed on the report, else (for Team) the patient's team in CORES, from the capture
   function typedVal(r,id){const v=vals[r.dataset.pid]; return (v&&v.v&&v.v[id])||'';}
   function fieldVal(r,id){return typedVal(r,id)||(id==='team'&&r.dataset.team)||'';}
   function utext(r){const v=vals[r.dataset.pid], n=notesV[nkey(r)]; return ((v?Object.values(v.v||{}).join(' '):'')+' '+(n?n.v:'')).toLowerCase();}
@@ -520,45 +578,112 @@ JS = """
   const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'field';
   const byText=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
   const lists=document.createElement('div'); document.body.appendChild(lists);
-  const teamSel=document.getElementById('f-team'), teamL=document.getElementById('f-team-l'), sortSel=document.getElementById('sort');
   const opt=(v,label)=>{const o=document.createElement('option'); o.value=v; if(label!==undefined)o.textContent=label; return o;};
-  // each field's suggestions are the values already typed on this report; the Team filter and Sort list follow the fields
+  function splitTeamLabel(v){
+    let i=v.indexOf(' - ');
+    if(i>0)return [v.slice(0,i).trim(),v.slice(i+3).replace(/ - /g,' \\u00b7 ').trim()];
+    i=v.indexOf(' / ');
+    if(i>0)return [v.slice(0,i).trim(),v.slice(i+3).trim()];
+    return ['Team',v];
+  }
+  function buildTeamChips(){
+    const teams=[...new Set(pts.map(r=>fieldVal(r,'team').trim()).filter(Boolean))].sort(byText);
+    rebuildTeamColors(teams);
+    pts.forEach(r=>{
+      const tc=r.querySelector('.snap .teamchip'); if(!tc||tc.classList.contains('editing'))return;
+      const v=fieldVal(r,'team').trim(), isAuto=!typedVal(r,'team').trim()&&!!(r.dataset.team||'').trim();
+      if(v){
+        const [ey,mn]=splitTeamLabel(v), col=teamColor(v);
+        tc.className='teamchip'+(isAuto?' auto':'');
+        if(col)tc.style.setProperty('--tc',col); else tc.style.removeProperty('--tc');
+        tc.title=isAuto?'Team from CORES ('+v+'). Click to override; clear to restore CORES team.':'Team: '+v+' (click to edit)';
+        tc.innerHTML='<span class="tc-face"><span class="tc-ey">'+esc(ey)+'</span><span class="tc-val">'+esc(mn)+'</span></span>'
+          +'<input class="tcin" type="text" list="dl-team" autocomplete="off" aria-label="Team">';
+      }else{
+        tc.className='teamchip empty'; tc.style.removeProperty('--tc'); tc.title='Click to assign a team';
+        tc.innerHTML='<span class="tc-face"><span class="tc-add">+ Team</span></span>'
+          +'<input class="tcin" type="text" list="dl-team" autocomplete="off" aria-label="Team" placeholder="Team\\u2026">';
+      }
+      tc.tabIndex=0; tc.setAttribute('role','button');
+    });
+  }
+  function openTeamEdit(tc){
+    if(document.getElementById('inspect').checked)return;
+    const r=tc&&tc.closest('tbody.blk'); if(!r||!r.dataset.pid)return;
+    if(!tc.querySelector('.tcin'))buildTeamChips();
+    const inp=tc.querySelector('.tcin'); if(!inp)return;
+    inp.dataset.prev=typedVal(r,'team');
+    inp.value=fieldVal(r,'team');
+    tc.classList.add('editing');
+    inp.focus(); inp.select();
+  }
+  function finishTeamEdit(tc){
+    if(!tc||!tc.classList.contains('editing'))return;
+    const r=tc.closest('tbody.blk'), inp=tc.querySelector('.tcin');
+    tc.classList.remove('editing');
+    if(r&&inp)setVal(r,'team',inp.value.trim());
+    buildTeamChips(); refreshLists(); apply();
+  }
   function refreshLists(){
     lists.innerHTML='';
-    fields.forEach(f=>{const dl=document.createElement('datalist'); dl.id='dl-'+f.id;
+    const allF=[{id:'team',name:'Team'},...fields];
+    allF.forEach(f=>{const dl=document.createElement('datalist'); dl.id='dl-'+f.id;
       [...new Set(pts.map(r=>fieldVal(r,f.id).trim()).filter(Boolean))].sort(byText).forEach(v=>dl.appendChild(opt(v))); lists.appendChild(dl);});
-    const has=fields.some(f=>f.id==='team'), was=teamSel.value, teams=[...new Set(pts.map(r=>fieldVal(r,'team').trim()).filter(Boolean))].sort(byText);
-    teamL.style.display=has?'':'none';
-    teamSel.innerHTML=''; teamSel.appendChild(opt('','All')); teams.forEach(t=>teamSel.appendChild(opt(t,t))); if(teams.length)teamSel.appendChild(opt(NOTEAM,'No team'));
-    teamSel.value=has&&(teams.includes(was)||(was===NOTEAM&&teams.length))?was:'';
+    const showTeam=!effHidden().has('Team chip'), was=team.value, teams=[...new Set(pts.map(r=>fieldVal(r,'team').trim()).filter(Boolean))].sort(byText);
+    rebuildTeamColors(teams);
+    teamL.style.display=showTeam?'':'none';
+    team.innerHTML=''; team.appendChild(opt('','All')); teams.forEach(t=>team.appendChild(opt(t,t))); if(teams.length)team.appendChild(opt(NOTEAM,'No team'));
+    team.value=showTeam&&(teams.includes(was)||(was===NOTEAM&&teams.length))?was:'';
     const sv=sortSel.value; [...sortSel.options].filter(o=>o.value.startsWith('uf:')).forEach(o=>o.remove());
-    fields.forEach(f=>sortSel.appendChild(opt('uf:'+f.id,f.name))); sortSel.value=[...sortSel.options].some(o=>o.value===sv)?sv:'location';
+    allF.forEach(f=>sortSel.appendChild(opt('uf:'+f.id,f.name))); sortSel.value=[...sortSel.options].some(o=>o.value===sv)?sv:'location';
   }
   function buildFields(){
-    pts.forEach(r=>{const box=r.querySelector('.ufields'); if(!box)return; box.innerHTML='';
+    pts.forEach(r=>{const box=r.querySelector('.snap .ufields'); if(!box)return; box.innerHTML='';
       fields.forEach(f=>{const v=fieldVal(r,f.id), d=document.createElement('div'), b=document.createElement('b'), i=document.createElement('input'), s=document.createElement('span');
         d.className='uf'+(v.trim()?'':' blank'); d.dataset.name=f.name+' field'; d.dataset.fid=f.id; b.textContent=f.name;
         i.className='ufin'; i.value=v; i.autocomplete='off'; i.setAttribute('list','dl-'+f.id); i.setAttribute('aria-label',f.name);
-        if(f.id==='team'&&r.dataset.team&&!typedVal(r,f.id)){d.classList.add('auto'); i.title='The team CORES has for this patient. Type to change it here; clear it to go back to the CORES team.';}
         s.className='ufv'; s.textContent=v; d.append(b,i,s); box.appendChild(d);});
     });
   }
   const grow=t=>{t.style.height='auto'; t.style.height=t.scrollHeight+'px';};
   pts.forEach(r=>{const t=r.querySelector('.notein'), n=notesV[nkey(r)]; if(!t)return; if(n){t.value=n.v; t.nextElementSibling.textContent=n.v;} grow(t);});
   if(window.ResizeObserver){const ro=new ResizeObserver(es=>es.forEach(x=>{const t=x.target.querySelector('.notein'); if(t)grow(t);})); table.querySelectorAll('td.notes').forEach(td=>ro.observe(td));}
+  table.addEventListener('click',e=>{
+    const tc=e.target.closest('.snap .teamchip');
+    if(tc&&!tc.classList.contains('editing')&&!e.target.classList.contains('tcin'))openTeamEdit(tc);
+  });
+  table.addEventListener('keydown',e=>{
+    const t=e.target;
+    if(t.classList&&t.classList.contains('teamchip')&&!t.classList.contains('editing')&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); openTeamEdit(t); return;}
+    if(t.classList&&t.classList.contains('tcin')){
+      const tc=t.closest('.teamchip'), r=t.closest('tbody.blk');
+      if(e.key==='Enter'){
+        e.preventDefault();
+        const visible=[...table.querySelectorAll('tbody.blk:not(.hide):not(.blank) > tr.main > td.snapcell > .snap .teamchip')];
+        const idx=visible.indexOf(tc), nxt=visible[idx+(e.shiftKey?-1:1)];
+        finishTeamEdit(tc);
+        if(nxt)openTeamEdit(nxt);
+      }else if(e.key==='Escape'){
+        e.preventDefault();
+        if(r)setVal(r,'team',t.dataset.prev||'');
+        tc.classList.remove('editing'); buildTeamChips(); refreshLists(); apply();
+      }
+      return;
+    }
+    if(e.key==='Enter'&&t.classList&&t.classList.contains('ufin')){
+      e.preventDefault();
+      const all=[...table.querySelectorAll('tbody.blk:not(.hide) > tr.main > td.snapcell > .snap .uf[data-fid="'+t.parentElement.dataset.fid+'"] .ufin')], n=all[all.indexOf(t)+(e.shiftKey?-1:1)];
+      if(n){n.focus(); n.select();} else t.blur();
+    }
+  });
+  table.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('tcin'))finishTeamEdit(e.target.closest('.teamchip'));});
   table.addEventListener('input',e=>{const t=e.target, r=t.closest('tbody.blk'); if(!r||!r.dataset.pid)return;
-    if(t.classList.contains('ufin')){const d=t.parentElement; setVal(r,d.dataset.fid,t.value); d.lastChild.textContent=t.value; d.classList.toggle('blank',!t.value.trim()); d.classList.remove('auto');}
+    if(t.classList.contains('tcin'))setVal(r,'team',t.value);
+    else if(t.classList.contains('ufin')){const d=t.parentElement; setVal(r,d.dataset.fid,t.value); d.lastChild.textContent=t.value; d.classList.toggle('blank',!t.value.trim());}
     else if(t.classList.contains('notein')){setNote(r,t.value); t.nextElementSibling.textContent=t.value; grow(t);}
   });
-  table.addEventListener('change',e=>{const t=e.target; if(!t.classList.contains('ufin'))return;
-    const d=t.parentElement, r=t.closest('tbody.blk');  // a Team cleared here goes back to CORES's
-    if(d.dataset.fid==='team'&&!t.value.trim()&&r&&r.dataset.team){t.value=r.dataset.team; d.lastChild.textContent=t.value; d.classList.remove('blank'); d.classList.add('auto');}
-    refreshLists(); apply();});
-  // Enter (Shift+Enter) goes to the same field of the next (previous) patient shown, for assigning a team down the list
-  table.addEventListener('keydown',e=>{const t=e.target; if(e.key!=='Enter'||!t.classList.contains('ufin'))return; e.preventDefault();
-    const all=[...table.querySelectorAll('tbody.blk:not(.hide) .snap .uf[data-fid="'+t.parentElement.dataset.fid+'"] .ufin')], n=all[all.indexOf(t)+(e.shiftKey?-1:1)];
-    if(n){n.focus(); n.select();} else t.blur();});
-  // the Fields menu: add a field by name, remove one (its values stay, and come back if a field of that name is added again)
+  table.addEventListener('change',e=>{if(e.target.classList.contains('ufin')){refreshLists(); apply();}});
+  // Fields menu (extra custom fields in Snapshot; Team is now the chip beside Location)
   const fmenu=document.getElementById('fieldmenu'), flist=document.getElementById('f-list'), fnew=document.getElementById('f-new');
   function buildMenu(){
     flist.innerHTML='';
@@ -568,30 +693,26 @@ JS = """
         if(n&&!confirm('Remove the '+f.name+' field? What is typed in it ('+n+' patient'+(n>1?'s':'')+' here) is kept and comes back if you add '+f.name+' again.'))return;
         fields.splice(i,1); saveFields();});
       row.append(s,x); flist.appendChild(row);});
-    if(!fields.length){const p=document.createElement('div'); p.className='empty'; p.textContent='No fields'; flist.appendChild(p);}
+    if(!fields.length){const p=document.createElement('div'); p.className='empty'; p.textContent='No extra fields added'; flist.appendChild(p);}
   }
   function saveFields(){store(KEYF,fields); buildMenu(); buildFields(); refreshLists(); apply();}
   function addField(){const name=fnew.value.trim().replace(/\\s+/g,' '), id=slug(name); if(!name)return;
+    if(id==='team'){fnew.value=''; fmenu.open=false; const first=table.querySelector('tbody.blk:not(.hide):not(.blank) .snap .teamchip'); if(first)openTeamEdit(first); return;}
     if(fields.some(f=>f.id===id)){fnew.select(); return;} fields.push({id,name}); fnew.value=''; saveFields();}
   document.getElementById('f-add').addEventListener('click',addField);
-  // erases the patient data (values and notes, every patient and day); the field list itself is kept
   document.getElementById('f-forget').addEventListener('click',()=>{
-    if(!confirm('Erase every field value and typed note saved in this browser, for all patients and reports?'))return;
+    if(!confirm('Erase every field value (including typed Team overrides) and typed note saved in this browser, for all patients and reports?'))return;
     for(const k in vals)delete vals[k]; for(const k in notesV)delete notesV[k];
     try{localStorage.removeItem(KEYV); localStorage.removeItem(KEYN);}catch(e){}
     pts.forEach(r=>{const t=r.querySelector('.notein'); if(t){t.value=''; t.nextElementSibling.textContent=''; grow(t);}});
-    buildFields(); refreshLists(); apply();});
+    buildTeamChips(); buildFields(); refreshLists(); apply();});
   fnew.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); addField();}});
   fmenu.addEventListener('toggle',()=>{if(!fmenu.open)return; const b=fmenu.querySelector('summary').getBoundingClientRect(), m=fmenu.querySelector('.menu');
-    m.style.top=Math.round(b.bottom+4)+'px'; m.style.left=Math.round(Math.max(8,Math.min(b.left,window.innerWidth-298)))+'px'; fnew.focus();});
+    m.style.top=Math.round(b.bottom+4)+'px'; m.style.left=Math.round(Math.max(8,Math.min(b.left,window.innerWidth-308)))+'px'; fnew.focus();});
   document.addEventListener('click',e=>{if(fmenu.open&&!fmenu.contains(e.target))fmenu.open=false;});
-  buildMenu(); buildFields(); refreshLists();
-  // Patient list: per-patient Don't print, blank patient blocks, and the Breakdown above the table. Which patients are
-  // left out of print (by MRN, kept 30 days) and the blank blocks (per report) are patient data, saved under
-  // cores-report-data-… keys; the breakdown's grouping is a preference (cores-report-breakdown-v1).
-  const isBlank=r=>r.classList.contains('blank'), KEYPX='cores-report-data-printhide-v1', KEYBL='cores-report-data-blank-v1';
+  // Per-patient Don't print and blank patient blocks
+  const KEYPX='cores-report-data-printhide-v1', KEYBL='cores-report-data-blank-v1';
   const RID=table.dataset.report||'', unhide=document.getElementById('unhide');
-  const save=store;
   const pxSaved=load(KEYPX,{}), blSaved=load(KEYBL,{});
   for(const k in pxSaved)if(!(Date.now()-pxSaved[k]<30*DAYMS))delete pxSaved[k];
   for(const k in blSaved)if(!(Date.now()-(blSaved[k].t||0)<30*DAYMS))delete blSaved[k];
@@ -619,7 +740,6 @@ JS = """
     addCtl(tb); return tb;
   }
   function placeBlanks(){
-    // in the order they were added, each after its anchor (a patient's MRN, or another blank), else at the end
     const last={};
     blanks.forEach(b=>{
       const el=rows.find(r=>r.dataset.pid===b.id); if(!el)return;
@@ -635,11 +755,11 @@ JS = """
   }
   function removeBlank(id){
     const b=blanks.find(x=>x.id===id); if(!b)return;
-    blanks.forEach(x=>{if(x.after===id)x.after=b.after;});  // blanks added after this one take its place
+    blanks.forEach(x=>{if(x.after===id)x.after=b.after;});
     blanks=blanks.filter(x=>x!==b); const i=rows.findIndex(r=>r.dataset.pid===id); if(i>=0){rows[i].remove(); rows.splice(i,1);}
     saveBlanks(); placeBlanks(); apply();
   }
-  function syncUnhide(){const n=rows.filter(r=>r.classList.contains('pxh')).length; unhide.disabled=!n; unhide.textContent='Print all'+(n?' ('+n+' left out)':'');}
+  function syncUnhide(){const n=rows.filter(r=>r.classList.contains('pxh')).length; unhide.disabled=!n; unhide.hidden=!n; unhide.textContent='Print all'+(n?' ('+n+' left out)':'');}
   rows.forEach(r=>{addCtl(r); setPx(r,!!pxSaved[r.dataset.pid]);});
   blanks.forEach(b=>{const el=blankEl(b); rows.push(el); table.appendChild(el);});
   table.addEventListener('click',e=>{
@@ -651,87 +771,265 @@ JS = """
   document.getElementById('add-blank').addEventListener('click',()=>addBlank(''));
   unhide.addEventListener('click',()=>{rows.forEach(r=>{if(r.classList.contains('pxh')){setPx(r,false); delete pxSaved[r.dataset.pid];}}); save(KEYPX,pxSaved); syncUnhide(); apply();});
   syncUnhide();
-  // Breakdown: a count of the patients shown and printed, grouped by one of GROUPS. Each group names its option, reads a
-  // block's value and may color its chip; add one here to break down by something else. A group with avail() is offered
-  // only while some block has a value for it (Team: a data-team attribute on the block, or on an element in it).
-  const brk=document.getElementById('brk'), brkSel=document.getElementById('brk-by'), KEYBK='cores-report-breakdown-v1', UNITC=__UNITCOLORS__;
-  const teamOf=r=>isBlank(r)?'':fieldVal(r,'team').trim();  // the Team field typed on the report
+  // Optional Building legend (separate toggleable legend above the table; printed when shown)
+  const bldgLeg=document.getElementById('bldg-legend'), bldgBtn=document.getElementById('bldg-toggle'), KEYBLDG='cores-report-bldg-legend-v1';
+  let showBldg=false;
+  try{showBldg=localStorage.getItem(KEYBLDG)==='1';}catch(e){}
+  function syncBldgLegend(){
+    const ok=showBldg&&!bldgBtn.disabled;
+    bldgLeg.hidden=!ok;
+    bldgBtn.classList.toggle('on',ok);
+    bldgBtn.setAttribute('aria-pressed',ok?'true':'false');
+    bldgLeg.querySelectorAll('[data-bldg]').forEach(el=>el.classList.toggle('on',!!bldg&&bldg.value===el.dataset.bldg));
+    bldgLeg.querySelectorAll('[data-unit]').forEach(el=>el.classList.toggle('on',unit.value===el.dataset.unit));
+  }
+  bldgBtn.addEventListener('click',()=>{showBldg=!showBldg; try{localStorage.setItem(KEYBLDG,showBldg?'1':'0');}catch(e){} syncBldgLegend();});
+  bldgLeg.addEventListener('click',e=>{
+    if(document.getElementById('inspect').checked)return;
+    const uEl=e.target.closest('[data-unit]'), bEl=e.target.closest('[data-bldg]');
+    if(uEl){unit.value=unit.value===uEl.dataset.unit?'':uEl.dataset.unit; apply();}
+    else if(bEl&&bldg){bldg.value=bldg.value===bEl.dataset.bldg?'':bEl.dataset.bldg; apply();}
+  });
+  // Print summary strip (#brk) and Floating Team Status rail (#status-rail)
+  const brk=document.getElementById('brk'), brkSel=document.getElementById('brk-by'), railBrk=document.getElementById('rail-brk'), KEYBK='cores-report-breakdown-v1';
+  const rail=document.getElementById('status-rail'), railTab=document.getElementById('rail-tab'), railBtn=document.getElementById('rail-toggle'),
+        railClose=document.getElementById('rail-close'), srTitle=document.getElementById('sr-title'), srKpi=document.getElementById('sr-kpi'),
+        srList=document.getElementById('sr-list'), srClear=document.getElementById('sr-clear'), rtCt=document.getElementById('rt-ct'),
+        rtabLoc=document.getElementById('rtab-loc');
+  const KEYRAIL='cores-report-rail-v1', KEYRMODE='cores-report-rail-mode-v1';
+  const teamOf=r=>isBlank(r)?'':fieldVal(r,'team').trim();
+  const bldgClean=r=>(r.dataset.uloc||'').replace(/\\s*\\?$/,'').trim();
   const GROUPS={
-    unit:{label:'unit',of:r=>r.dataset.unit||'',none:'No unit',color:v=>UNITC[v]||''},
-    loc:{label:'building',of:r=>r.dataset.uloc||'',none:'No building',color:()=>'',avail:()=>rows.some(r=>!isBlank(r)&&r.dataset.uloc)},
-    team:{label:'team',of:teamOf,none:'No team',color:()=>'',avail:()=>rows.some(r=>!isBlank(r)&&teamOf(r))},
+    team:{label:'team',title:'Team Status',of:teamOf,none:'No team',noneVal:NOTEAM,color:v=>teamColor(v),avail:()=>rows.some(r=>!isBlank(r)&&teamOf(r))},
+    unit:{label:'unit',title:'Unit Status',of:r=>r.dataset.unit||'',none:'No unit',noneVal:'',color:v=>UNITC[v]||''},
+    loc:{label:'building',title:'Building Status',of:bldgClean,none:'Unlisted',noneVal:NOBLDG,color:()=>'#007580',avail:()=>rows.some(r=>!isBlank(r)&&bldgClean(r))},
   };
-  let brkBy='';
+  let brkBy='', railOpen=true, railMode=GROUPS.team.avail()?'team':'unit';
   try{const s=localStorage.getItem(KEYBK); if(s&&GROUPS[s])brkBy=s;}catch(e){}
+  try{const s=localStorage.getItem(KEYRAIL); if(s==='0'||s==='1')railOpen=s==='1';}catch(e){}
+  try{const s=localStorage.getItem(KEYRMODE); if(s&&GROUPS[s])railMode=s;}catch(e){}
+  function syncRailVisibility(){
+    rail.hidden=!railOpen;
+    railTab.hidden=railOpen;
+    document.body.classList.toggle('rail-open',railOpen);
+    railBtn.classList.toggle('on',railOpen);
+    railBtn.setAttribute('aria-pressed',railOpen?'true':'false');
+  }
+  function setRailOpen(on){railOpen=on; try{localStorage.setItem(KEYRAIL,on?'1':'0');}catch(e){} syncRailVisibility();}
+  railBtn.addEventListener('click',()=>setRailOpen(!railOpen));
+  railClose.addEventListener('click',()=>setRailOpen(false));
+  railTab.addEventListener('click',()=>setRailOpen(true));
+  rail.querySelectorAll('[data-rmode]').forEach(btn=>btn.addEventListener('click',()=>{
+    const m=btn.dataset.rmode; if(!GROUPS[m])return;
+    railMode=m; try{localStorage.setItem(KEYRMODE,m);}catch(e){} drawRail();
+  }));
+  function syncBrkSelects(){
+    [brkSel,railBrk].forEach(sel=>{
+      for(const k in GROUPS){
+        const g=GROUPS[k], ok=!g.avail||g.avail()||brkBy===k; let o=sel.querySelector('option[value="'+k+'"]');
+        if(ok&&!o){o=document.createElement('option'); o.value=k; o.textContent='By '+g.label; sel.appendChild(o);} else if(!ok&&o)o.remove();
+      }
+      sel.value=brkBy;
+    });
+  }
   function drawBreakdown(){
-    for(const k in GROUPS){
-      const g=GROUPS[k], ok=!g.avail||g.avail()||brkBy===k; let o=brkSel.querySelector('option[value="'+k+'"]');
-      if(ok&&!o){o=document.createElement('option'); o.value=k; o.textContent='By '+g.label; brkSel.appendChild(o);} else if(!ok&&o)o.remove();
-    }
-    brkSel.value=brkBy;
+    syncBrkSelects();
     const g=GROUPS[brkBy]; brk.hidden=!g; if(!g){brk.innerHTML='';return;}
     const m=new Map(); let tot=0, nb=0;
     rows.forEach(r=>{if(r.classList.contains('hide')||r.classList.contains('pxh'))return; if(isBlank(r)){nb++;return;} const v=g.of(r); m.set(v,(m.get(v)||0)+1); tot++;});
-    const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
     brk.innerHTML='<span class="brk-t">By '+g.label+'</span><span class="bk tot" data-name="Breakdown total">Total <b>'+tot+'</b></span>'
-      +[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],undefined,{numeric:true})).map(([v,c])=>{const col=v&&g.color(v);
+      +[...m].sort((a,b)=>(!a[0]-!b[0])||b[1]-a[1]||a[0].localeCompare(b[0],undefined,{numeric:true})).map(([v,c])=>{const col=v&&g.color(v);
         return '<span class="bk" data-name="Breakdown chip"'+(col?' style="--unit:'+col+'"':'')+'>'+esc(v||g.none)+' <b>'+c+'</b></span>';}).join('')
       +(nb?'<span class="bk bl" data-name="Breakdown blank chip">Blank <b>'+nb+'</b></span>':'');
   }
-  brkSel.addEventListener('change',()=>{brkBy=brkSel.value; try{localStorage.setItem(KEYBK,brkBy);}catch(e){} drawBreakdown();});
-  document.addEventListener('cores-rows-changed',apply);  // for other page code that changes what a block holds
-  sortBy('location',1); apply();
-  // column widths (drag a header boundary) and section visibility; both persist in localStorage
-  // widths are kept per paper size and orientation; the paper and orientation <select>s start at the defaults
-  // cores_report.py baked in. Letter keeps the keys it had before legal paper was added, so its saved widths stay.
-  const cols=[...table.querySelectorAll('colgroup col')], ths=[...table.querySelectorAll('thead th')];
-  const DEFW=__DEFW__, defs=o=>DEFW[paper+' '+o], KEYS='cores-report-hidden-v1', KEYO='cores-report-orient-v1', KEYPS='cores-report-paper-v1';
-  const PAPERS=__PAPERS__, paperSel=document.getElementById('paper');
-  let paper=paperSel.value;
-  try{const s=localStorage.getItem(KEYPS); if(s&&PAPERS[s])paper=s;}catch(e){}
-  const keyW=o=>paper==='letter'?(o==='portrait'?'cores-report-cols-portrait-v1':'cores-report-cols-v1'):'cores-report-cols-'+paper+'-'+o+'-v1';
-  const COLNAME=ths.map(th=>th.dataset.name.replace(' header',' column'));
-  const orientSel=document.getElementById('orient'), pageSz=document.getElementById('pagesz'), optMsg=document.getElementById('opt-msg');
-  let orient=orientSel.value, hidden=new Set();
-  // B&W starts as the report was made (the black_and_white setting) unless this browser chose otherwise
-  const bwBox=document.getElementById('bw'), KEYB='cores-report-bw-v1';
-  let bw=document.body.classList.contains('bw');
-  try{const s=localStorage.getItem(KEYB); if(s==='1'||s==='0')bw=s==='1';}catch(e){}
-  const setBW=()=>{document.body.classList.toggle('bw',bw); bwBox.checked=bw;};
-  setBW();
-  bwBox.addEventListener('change',()=>{bw=bwBox.checked; setBW(); try{localStorage.setItem(KEYB,bw?'1':'0');}catch(e){}});
-  try{const s=localStorage.getItem(KEYO); if(s==='portrait'||s==='landscape')orient=s;}catch(e){}
-  // saved widths are kept only while the default widths they were made against are unchanged; a new layout starts afresh
-  function loadW(o){try{const s=JSON.parse(localStorage.getItem(keyW(o))||'null'); if(s&&s.d===defs(o).join()&&s.w&&s.w.length===cols.length)return s.w;}catch(e){} return defs(o).slice();}
-  let base=loadW(orient);
-  const RENAMED={'Patient column':'Snapshot column','Summary column':'Hospital Summary column','I&O':'Volume','I&O chart':'Volume chart','Labs column':'Labs','Unit location':'Building'};  // names saved by older reports
-  try{const s=JSON.parse(localStorage.getItem(KEYS)||'null'); if(Array.isArray(s))hidden=new Set(s.map(n=>RENAMED[n]||n));}catch(e){}
-  const secStyle=document.createElement('style'); document.head.appendChild(secStyle);
-  const COLPARTS=__COLPARTS__;
-  function effHidden(){
-    // a container whose parts are all hidden is hidden too (Allergy / Diet block -> Labs -> columns)
-    const eff=new Set(hidden);
-    for(let changed=true;changed;){changed=false; for(const k in COLPARTS){const parts=COLPARTS[k]; if(!eff.has(k)&&parts.length&&parts.every(p=>eff.has(p))){eff.add(k);changed=true;}}}
-    return eff;
+  const onBrkChange=val=>{brkBy=val; try{localStorage.setItem(KEYBK,brkBy);}catch(e){} drawBreakdown();};
+  brkSel.addEventListener('change',()=>onBrkChange(brkSel.value));
+  railBrk.addEventListener('change',()=>onBrkChange(railBrk.value));
+  function rowMatches(r,ignoreDim){
+    const d=r.dataset, t=q.value.trim().toLowerCase();
+    if(t && !d.text.includes(t) && !utext(r).includes(t)) return false;
+    if(ignoreDim!=='unit' && unit.value && d.unit!==unit.value) return false;
+    if(ignoreDim!=='loc' && bldg && bldg.value){const bv=bldgClean(r); if(bldg.value===NOBLDG?bv:bv!==bldg.value) return false;}
+    if(ignoreDim!=='sev' && sev.value && d.sev!==sev.value) return false;
+    if(ignoreDim!=='o2' && o2.value && d.o2!==o2.value) return false;
+    if(ignoreDim!=='team' && team.value){const tv=teamOf(r); if(team.value===NOTEAM?tv:tv!==team.value.trim()) return false;}
+    if(tasks.checked && +d.tasks===0) return false;
+    return true;
   }
+  function activeRailFilter(){
+    if(railMode==='team')return team.value;
+    if(railMode==='unit')return unit.value;
+    if(railMode==='loc'&&bldg)return bldg.value;
+    return '';
+  }
+  function toggleRailFilter(val){
+    if(railMode==='team'){team.value=team.value===val?'':val;}
+    else if(railMode==='unit'){unit.value=unit.value===val?'':val;}
+    else if(railMode==='loc'&&bldg){bldg.value=bldg.value===val?'':val;}
+    apply();
+  }
+  srClear.addEventListener('click',()=>toggleRailFilter(activeRailFilter()));
+  function drawRail(){
+    const hasLoc=GROUPS.loc.avail();
+    rtabLoc.hidden=!hasLoc;
+    if(railMode==='loc'&&!hasLoc)railMode='team';
+    const g=GROUPS[railMode]||GROUPS.team;
+    srTitle.textContent=g.title;
+    rail.querySelectorAll('[data-rmode]').forEach(b=>b.classList.toggle('on',b.dataset.rmode===railMode));
+    let shown=0, printing=0, held=0, real=0, nb=0, ku=0, kw=0, ks=0, kvent=0, kdrips=0, ktasks=0;
+    rows.forEach(r=>{
+      if(isBlank(r)){nb++; return;}
+      real++;
+      if(r.classList.contains('hide'))return;
+      shown++;
+      if(r.classList.contains('pxh')){held++; return;}
+      printing++;
+      const s=r.dataset.sev;
+      if(s==='unstable')ku++; else if(s==='watcher')kw++; else if(s==='stable')ks++;
+      if(+r.dataset.vent)kvent++;
+      if(+r.dataset.drips>0)kdrips++;
+      ktasks+=+r.dataset.tasks||0;
+    });
+    rtCt.textContent=printing+'/'+real;
+    const sub=[];
+    if(shown<real)sub.push((real-shown)+' filtered');
+    if(held)sub.push(held+' not printed');
+    if(nb)sub.push('+'+nb+' blank');
+    srKpi.innerHTML='<div class="kpi-main"><span class="kpi-n">'+printing+' <span style="font-weight:500;font-size:10px;color:var(--mute)">of '+real+' printing</span></span>'
+      +'<span class="kpi-sub">'+esc(sub.join(' · '))+'</span></div>'
+      +'<div class="kpi-tags">'
+      +(ku?'<span class="kp u">'+ku+' Unstable</span>':'')
+      +(kw?'<span class="kp w">'+kw+' Watcher</span>':'')
+      +(ks?'<span class="kp s">'+ks+' Stable</span>':'')
+      +(kvent?'<span class="kp">'+kvent+' vent</span>':'')
+      +(kdrips?'<span class="kp">'+kdrips+' on drips</span>':'')
+      +(ktasks?'<span class="kp">'+ktasks+' task'+(ktasks===1?'':'s')+'</span>':'')
+      +'</div>';
+    // Build facet cards for the active rail dimension (evaluating other filters so sibling teams/units stay clickable)
+    const buckets=new Map();
+    rows.forEach(r=>{
+      if(isBlank(r)||r.classList.contains('pxh')||!rowMatches(r,railMode))return;
+      const raw=g.of(r), key=raw||g.noneVal;
+      if(!key)return;
+      let b=buckets.get(key);
+      if(!b){b={key,raw,label:raw||g.none,n:0,u:0,w:0,s:0,vent:0,drips:0,tasks:0}; buckets.set(key,b);}
+      b.n++;
+      const sv=r.dataset.sev;
+      if(sv==='unstable')b.u++; else if(sv==='watcher')b.w++; else if(sv==='stable')b.s++;
+      if(+r.dataset.vent)b.vent++;
+      if(+r.dataset.drips>0)b.drips++;
+      b.tasks+=+r.dataset.tasks||0;
+    });
+    const curF=activeRailFilter();
+    srClear.hidden=!curF;
+    const sorted=[...buckets.values()].sort((a,b)=>(!a.raw-!b.raw)||b.n-a.n||a.label.localeCompare(b.label,undefined,{numeric:true}));
+    if(!sorted.length){
+      srList.innerHTML='<div class="empty" style="padding:8px 4px;text-align:center">No matching patients</div>';
+      return;
+    }
+    srList.innerHTML=sorted.map(b=>{
+      const col=(b.raw&&g.color(b.raw))||'#6b6b6b', isAct=curF===b.key, isDim=!!curF&&!isAct;
+      const meta=[];
+      if(b.u)meta.push('<span class="mu">'+b.u+' Unstable</span>');
+      if(b.w)meta.push('<span class="mw">'+b.w+' Watcher</span>');
+      if(b.s)meta.push('<span class="ms">'+b.s+' Stable</span>');
+      if(b.vent)meta.push(b.vent+' vent');
+      if(b.drips)meta.push(b.drips+' drips');
+      if(b.tasks)meta.push(b.tasks+' task'+(b.tasks===1?'':'s'));
+      const bar=(b.u||b.w||b.s)?'<span class="rc-bar">'
+        +(b.u?'<i style="flex:'+b.u+';background:var(--unstable)"></i>':'')
+        +(b.w?'<i style="flex:'+b.w+';background:var(--watch)"></i>':'')
+        +(b.s?'<i style="flex:'+b.s+';background:var(--stable)"></i>':'')
+        +((b.n-b.u-b.w-b.s)>0?'<i style="flex:'+(b.n-b.u-b.w-b.s)+';background:#d1d3d4"></i>':'')
+        +'</span>':'';
+      return '<button type="button" class="rcard'+(isAct?' active':isDim?' dim':'')+'" data-rval="'+esc(b.key)+'" data-name="Status rail card" style="--rc:'+col+'" title="'+(isAct?'Showing only '+esc(b.label)+' · click to show all':'Filter to '+esc(b.label))+'">'
+        +'<span class="rc-top"><span class="rc-nm">'+esc(b.label)+'</span><span class="rc-ct">'+b.n+'</span></span>'
+        +bar
+        +(meta.length?'<span class="rc-meta">'+meta.join(' · ')+'</span>':'')
+        +'</button>';
+    }).join('');
+  }
+  srList.addEventListener('click',e=>{
+    if(document.getElementById('inspect').checked)return;
+    const card=e.target.closest('.rcard'); if(!card)return;
+    toggleRailFilter(card.dataset.rval);
+  });
+  function apply(){
+    let n=0, real=0, nb=0, nx=0;
+    rows.forEach(r=>{
+      if(isBlank(r)){nb++; r.classList.remove('hide'); return;}
+      real++;
+      const ok=rowMatches(r,'');
+      r.classList.toggle('hide',!ok); if(ok){n++; if(r.classList.contains('pxh'))nx++;}
+    });
+    const anyFilter=!!(q.value.trim()||unit.value||(bldg&&bldg.value)||sev.value||o2.value||team.value||tasks.checked);
+    resetBtn.classList.toggle('active',anyFilter);
+    cnt.textContent='Showing '+n+' of '+real+' patients'+(nx?' ('+nx+' not printed)':'')+(nb?' + '+nb+' blank':'');
+    syncBldgLegend();
+    drawBreakdown();
+    drawRail();
+  }
+  [q,unit,sev,o2,tasks,team].concat(bldg?[bldg]:[]).forEach(el=>el.addEventListener('input',apply));
+  resetBtn.addEventListener('click',()=>{q.value='';unit.value='';if(bldg)bldg.value='';sev.value='';o2.value='';team.value='';tasks.checked=false;apply();});
+  document.getElementById('print').addEventListener('click',()=>window.print());
+  // Sorting
+  let cur={key:'location',dir:1};
+  function sortBy(key,dir){
+    const numeric=['los','age','sevrank','tasks','drips'].includes(key);
+    const uf=key.startsWith('uf:'), get=r=>uf?fieldVal(r,key.slice(3)).trim().toLowerCase():r.dataset[key]||'';
+    const sorted=rows.filter(r=>!isBlank(r)).sort((a,b)=>{
+      let x=get(a), y=get(b);
+      if(numeric){x=+x||0;y=+y||0;return (x-y)*dir;}
+      if(uf&&!x!==!y)return x?-1:1;
+      return x.localeCompare(y,undefined,{numeric:true})*dir||(uf?(a.dataset.location||'').localeCompare(b.dataset.location||'',undefined,{numeric:true}):0);
+    });
+    sorted.forEach(r=>table.appendChild(r));
+    placeBlanks();
+    document.querySelectorAll('th[data-key]').forEach(th=>{const s=th.querySelector('.dir'); s.textContent=(th.dataset.key===key)?(dir>0?'\\u25B2':'\\u25BC'):'';});
+  }
+  document.querySelectorAll('th[data-key]').forEach(th=>th.addEventListener('click',()=>{
+    if(document.getElementById('inspect').checked)return;
+    const key=th.dataset.key; cur.dir=(cur.key===key)?-cur.dir:1; cur.key=key; sortBy(key,cur.dir);
+    sortSel.value=key;
+  }));
+  sortSel.addEventListener('change',e=>{cur={key:e.target.value,dir:1};sortBy(cur.key,1);});
+  // Inspect mode: hover shows the element's glossary name, click copies it
+  const insp=document.getElementById('inspect'), tip=document.getElementById('insp-tip'), toast=document.getElementById('insp-toast');
+  let hl=null;
+  const chain=el=>{const n=[];for(let p=el;p;p=p.parentElement){if(p.dataset&&p.dataset.name)n.unshift(p.dataset.name);}return n.join(' \\u203A ');};
+  insp.addEventListener('change',()=>{document.body.classList.toggle('inspect',insp.checked);if(!insp.checked){tip.style.display='none';if(hl){hl.classList.remove('insp-hl');hl=null;}}});
+  document.addEventListener('mousemove',e=>{
+    if(!insp.checked)return; const t=e.target.closest('[data-name]');
+    if(hl&&hl!==t)hl.classList.remove('insp-hl'); hl=t;
+    if(!t){tip.style.display='none';return;}
+    t.classList.add('insp-hl'); tip.textContent=chain(t); tip.style.display='block';
+    tip.style.left=Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-8)+'px'; tip.style.top=(e.clientY+16)+'px';
+  });
+  document.addEventListener('click',e=>{
+    if(!insp.checked||e.target.closest('.toolbar'))return; const t=e.target.closest('[data-name]'); if(!t)return;
+    e.preventDefault(); e.stopPropagation(); const n=chain(t);
+    if(navigator.clipboard)navigator.clipboard.writeText(n).catch(()=>{});
+    toast.textContent='Copied: '+n; toast.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>toast.style.display='none',2000);
+  },true);
+  // Column widths & Section visibility rendering
+  const secSum=document.getElementById('sec-sum');
   function render(){
     const rules=[], eff=effHidden();
     cols.forEach((c,i)=>{const off=eff.has(COLNAME[i]); c.style.width=off?'0':base[i];
-      // keep the cell in the row (display:none would shift the other cells' column slots); collapse it instead
       if(off)rules.push('.rpt thead th:nth-child('+(i+1)+'),.rpt tr.main>td:nth-child('+(i+1)+'){width:0!important;padding:0!important;border-left:0!important;border-right:0!important;font-size:0!important;overflow:hidden}'
         +'.rpt thead th:nth-child('+(i+1)+')>*,.rpt tr.main>td:nth-child('+(i+1)+')>*{display:none!important}');});
-    if(eff.has('Volume')&&eff.has('Labs'))rules.push('.duo{display:none!important}');  // the row holding both
-    if(eff.has('Volume chart'))rules.push('.ionet-alt{display:block!important}');  // the total stays, under the heading
+    if(eff.has('Volume')&&eff.has('Labs'))rules.push('.duo{display:none!important}');
+    if(eff.has('Volume chart'))rules.push('.ionet-alt{display:block!important}');
     eff.forEach(n=>{if(!COLNAME.includes(n))rules.push('[data-name="'+n.replace(/"/g,'')+'"]{display:none!important}');});
     secStyle.textContent=rules.join(' ');
-    // with sections hidden: no rule above the first one still shown in a cell, no '|' after the last item still shown
     const shown=x=>getComputedStyle(x).display!=='none';
     document.querySelectorAll('.rpt .sec').forEach(s=>{let p=s.previousElementSibling; while(p&&!(p.classList.contains('sec')&&shown(p)))p=p.previousElementSibling; s.classList.toggle('lead',!p);});
     document.querySelectorAll('.rpt .vitl,.rpt .pt .pid').forEach(c=>{const it=[...c.children].filter(x=>x.matches('.vi,[data-name="MRN"],[data-name="Date of birth"]')&&shown(x)); it.forEach((x,i)=>x.classList.toggle('endvis',i===it.length-1));});
     document.querySelectorAll('[data-sec]').forEach(cb=>{cb.checked=!hidden.has(cb.dataset.sec);});
-    // on screen the page is exactly the paper's printable width (less the .3in margins, 96 px per inch), so the columns
-    // are the widths they print at: no wider than their content needs, as the default widths are worked out, and no
-    // narrower in a small window (which scrolls sideways instead), so Labs stays beside Volume as it prints
+    const nhid=hidden.size;
+    secSum.textContent=(nhid?'Sections ('+nhid+' hidden) \\u25be':'Sections \\u25be');
+    secSum.classList.toggle('has-hid',nhid>0);
+    teamL.style.display=eff.has('Team chip')?'none':'';
     const pw=PAPERS[paper].map(x=>(x-.6)*96), W=orient==='portrait'?pw[0]:pw[1];
     pageSz.textContent='@page{size:'+paper+' '+orient+';margin:.3in} @media screen{.page{width:'+Math.round(W+36)+'px;max-width:none}}'; orientSel.value=orient; paperSel.value=paper;
   }
@@ -754,17 +1052,7 @@ JS = """
   document.getElementById('cols').addEventListener('click',()=>{base=defs(orient).slice();optMsg.textContent='';render();try{localStorage.removeItem(keyW(orient));}catch(e){}});
   orientSel.addEventListener('change',()=>{orient=orientSel.value;base=loadW(orient);optMsg.textContent='';render();try{localStorage.setItem(KEYO,orient);}catch(e){}});
   paperSel.addEventListener('change',()=>{paper=paperSel.value;base=loadW(orient);optMsg.textContent='';render();try{localStorage.setItem(KEYPS,paper);}catch(e){}});
-  // Optimize widths. An off-screen copy of the table, laid out as it prints (page width, print font and padding), is
-  // measured with every column at every width from 40 px up in 5 px steps: that gives each patient's cell height as a
-  // function of its column's width, and the narrowest width at which nothing is clipped. A patient block is as tall
-  // as its tallest cell, blocks never split across pages and the column headers repeat on every page, so the page
-  // count of any split of the width follows from those tables. A local search (moving width between pairs of
-  // columns, from the current widths and from 40 random splits) then looks for the split with the fewest pages and,
-  // among those, the least total height. The Notes column (empty, for handwriting) takes part with its own minimum
-  // (the toolbar's Notes box) and afterwards takes every step the other columns can give up without adding a page or
-  // cutting anything off. The random starts differ on every run. Hidden columns and filtered-out patients are left out.
-  // The result is laid out once more to check it, and kept only if it is better.
-  // the printable area: the paper less the .3in margins, in CSS px (96 per inch), [width, height] for the orientation
+  // Optimize widths
   const page=()=>{const [w,h]=PAPERS[paper].map(x=>(x-.6)*96); return orient==='portrait'?[w,h]:[h,w];};
   const STEP=5, KMIN=8, optBtn=document.getElementById('optimize'), notesMin=document.getElementById('notes-min'), KEYNM='cores-report-notes-min-v1';
   try{const s=localStorage.getItem(KEYNM); if(s!==null&&s!==''&&isFinite(+s))notesMin.value=s;}catch(e){}
@@ -773,20 +1061,17 @@ JS = """
   async function optimize(){
     const [W,PH]=page(), eff=effHidden(), n=cols.length, notes=COLNAME.indexOf('Notes column');
     const vis=COLNAME.map(c=>!eff.has(c)), idx=[...Array(n).keys()].filter(i=>vis[i]), ni=idx.indexOf(notes);
-    // narrowest each may get, in steps: Notes its minimum (inches on paper, 96 px each), the rest KMIN
-    // the Snapshot never narrower than its two columns need (2 x 100 px, the 12 px gap, print padding and border), so
-    // Notes cannot take the width that keeps it in two columns
-    // and Data never narrower than keeps Labs beside Volume (DATA_MIN_PX in cores_report.py), unless Labs or Volume is hidden
     const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*100+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
     const mins=idx.map(i=>i===notes?Math.max(KMIN,Math.ceil((parseFloat(notesMin.value)||0)*96/STEP)):i===snapc?Math.max(KMIN,Math.ceil(SNAPMIN/STEP)):i===datac?Math.max(KMIN,Math.ceil(DATAMIN/STEP)):KMIN), minSum=mins.reduce((a,b)=>a+b,0);
     const fixedCols=[...Array(n).keys()].filter(i=>vis[i]&&!idx.includes(i));
     if(!idx.length){optMsg.textContent='No columns to optimize';return;}
     const pct=base.map((b,i)=>vis[i]?parseFloat(b)||0:0), pctSum=pct.reduce((a,b)=>a+b,0)||1, curPx=pct.map(x=>x/pctSum*W);
     const box=document.createElement('div'); box.className='pm'; box.style.width=W+'px';
-    const hd=document.querySelector('.rpt-head').cloneNode(true), t=table.cloneNode(true), bk=document.getElementById('brk');
-    t.removeAttribute('id'); t.querySelectorAll('.rz,.noprint,tbody.hide,tbody.pxh').forEach(x=>x.remove());  // as printed
-    const bkc=bk.hidden?null:bk.cloneNode(true); if(bkc)bkc.removeAttribute('id');
-    box.appendChild(hd); if(bkc)box.appendChild(bkc); box.appendChild(t); document.body.appendChild(box);
+    const hd=document.querySelector('.rpt-head').cloneNode(true), t=table.cloneNode(true);
+    t.removeAttribute('id'); t.querySelectorAll('.rz,.noprint,tbody.hide,tbody.pxh,.teamchip.empty').forEach(x=>x.remove());
+    const blc=bldgLeg.hidden?null:bldgLeg.cloneNode(true); if(blc)blc.removeAttribute('id');
+    const bkc=brk.hidden?null:brk.cloneNode(true); if(bkc)bkc.removeAttribute('id');
+    box.appendChild(hd); if(blc)box.appendChild(blc); if(bkc)box.appendChild(bkc); box.appendChild(t); document.body.appendChild(box);
     try{
       const tcols=[...t.querySelectorAll('colgroup col')], blk=[...t.querySelectorAll('tbody.blk')], P=blk.length;
       if(!P){optMsg.textContent='No patients shown';return;}
@@ -799,25 +1084,19 @@ JS = """
         idx.forEach((i,a)=>{for(let p=0;p<P;p++){const d=wrap[p][i]; H[a][p][k]=d.offsetHeight; if(fitK[a][p]<0&&d.scrollWidth<=d.clientWidth+1)fitK[a][p]=k;}});
         if(k%8===0){optMsg.textContent='Measuring… '+Math.round(100*(k-KMIN)/(KMAX-KMIN))+'%'; await tick();}
       }
-      // each column gets 1 px beyond its measured width, so that rounding when printing never tips a line into wrapping
       const avail=W-fixedCols.reduce((s,i)=>s+curPx[i],0), U=Math.floor((avail-idx.length)/STEP);
       if(minSum>U){optMsg.textContent='The Notes minimum leaves no room; lower it';return;}
-      // how much is cut off at the right edge at these widths, summed over cells (a cell that clips even at the widest
-      // is not counted: it always does); squeezing one column hard costs more than trimming several a little
       const clipped=g=>{let c=0;for(let a=0;a<idx.length;a++)for(let p=0;p<P;p++)if(fitK[a][p]>g[a])c+=fitK[a][p]-g[a];return c;};
       const realClips=()=>{let c=0;idx.forEach((i,a)=>{for(let p=0;p<P;p++){const d=wrap[p][i];if(fitK[a][p]>=0&&d.scrollWidth>d.clientWidth+1)c++;}});return c;};
-      // what the model leaves out (borders, padding, the Notes column) is calibrated on the current layout
       setW(curPx);
-      const headH=hd.getBoundingClientRect().height+8+(bkc?bkc.getBoundingClientRect().height+6:0), theadH=t.tHead.getBoundingClientRect().height;
+      const headH=hd.getBoundingClientRect().height+8+(blc?blc.getBoundingClientRect().height+6:0)+(bkc?bkc.getBoundingClientRect().height+6:0), theadH=t.tHead.getBoundingClientRect().height;
       const nowH=blk.map(b=>b.getBoundingClientRect().height), clipsBefore=realClips();
       const fixedH=wrap.map(w=>Math.max(0,...fixedCols.map(i=>w[i].offsetHeight)));
       const extra=blk.map((b,p)=>nowH[p]-Math.max(fixedH[p],...idx.map(i=>wrap[p][i].offsetHeight)));
-      // pages as the browser fills them; 6 px kept spare so that a block that only just fits is not relied on
       const PAGEH=PH-6, pages=hs=>{let pg=1,y=headH+theadH,start=y;for(const h of hs){if(y+h>PAGEH&&y>start){pg++;y=start=theadH;}y+=h;while(y>PAGEH){pg++;y=theadH+(y-PAGEH);}}return pg;};
       const heights=g=>blk.map((b,p)=>{let m=fixedH[p];for(let a=0;a<idx.length;a++){const v=H[a][p][Math.min(g[a],KMAX)];if(v>m)m=v;}return m+extra[p];});
-      // least cut off first, then fewest pages, then least total height
       const cost=g=>{const hs=heights(g);return clipped(g)*1e9+pages(hs)*1e7+hs.reduce((a,b)=>a+b,0);};
-      const fix=g=>{  // bring a split to exactly U steps, none narrower than its minimum
+      const fix=g=>{
         let d=U-g.reduce((a,b)=>a+b,0);
         for(let a=0;d!==0;a=(a+1)%g.length){if(d>0){g[a]++;d--;}else if(g[a]>mins[a]){g[a]--;d++;}}
         return g;
@@ -842,21 +1121,19 @@ JS = """
         const [c,g]=search(fix(w.map((x,a)=>mins[a]+Math.floor(free*x/ws))));
         if(c<bestC){bestC=c;bestG=g;}
       }
-      // Notes takes whatever the others can spare: a step at a time from each, while pages and clipping stay the same
       if(ni>=0){
-        const keep=Math.floor(cost(bestG)/1e7);  // cut-off and page terms only
+        const keep=Math.floor(cost(bestG)/1e7);
         for(let moved=true;moved;){moved=false;
           for(let a=0;a<bestG.length;a++)if(a!==ni&&bestG[a]>mins[a]){bestG[a]--;bestG[ni]++; if(Math.floor(cost(bestG)/1e7)===keep)moved=true; else{bestG[a]++;bestG[ni]--;}}}
       }
       const px=curPx.slice(); idx.forEach((i,a)=>px[i]=bestG[a]*STEP+1);
-      const big=ni>=0?notes:idx.reduce((m,i)=>px[i]>px[m]?i:m,idx[0]); px[big]+=avail-idx.reduce((s,i)=>s+px[i],0);  // the last few px
-      // check against a real layout of the new widths
+      const big=ni>=0?notes:idx.reduce((m,i)=>px[i]>px[m]?i:m,idx[0]); px[big]+=avail-idx.reduce((s,i)=>s+px[i],0);
       const before=pages(nowH), totBefore=nowH.reduce((a,b)=>a+b,0);
       setW(px); const newH=blk.map(b=>b.getBoundingClientRect().height), after=pages(newH), totAfter=newH.reduce((a,b)=>a+b,0), clipsAfter=realClips();
       const cutBefore=clipped(idx.map(i=>curPx[i]/STEP)), cutAfter=clipped(bestG);
       const pl=x=>'~'+x+' page'+(x>1?'s':''), cl=x=>x?'; '+x+' cell'+(x>1?'s':'')+' still cut off at the right edge (hide a section to make room)':'';
-      const wider=ni>=0&&px[notes]>curPx[notes]+STEP, inch=x=>(x/96).toFixed(2).replace(/0$/,'')+' in';  // same pages, more room to write
-      const under=ni>=0&&curPx[notes]<mins[ni]*STEP-1;  // the current Notes is below the minimum: the new widths are taken regardless
+      const wider=ni>=0&&px[notes]>curPx[notes]+STEP, inch=x=>(x/96).toFixed(2).replace(/0$/,'')+' in';
+      const under=ni>=0&&curPx[notes]<mins[ni]*STEP-1;
       if(!under&&!(cutAfter<cutBefore-0.5||(cutAfter<cutBefore+0.5&&(after<before||(after===before&&(totAfter<totBefore*0.995||wider)))))){optMsg.textContent='Already as tight as it gets: '+pl(before)+' '+paper+' '+orient+cl(clipsBefore);return;}
       cols.forEach((c,i)=>{if(vis[i])base[i]=(px[i]/W*100).toFixed(3)+'%';});
       render(); saveW();
@@ -865,14 +1142,14 @@ JS = """
     }finally{box.remove();}
   }
   optBtn.addEventListener('click',async()=>{optBtn.disabled=true;try{await optimize();}catch(err){optMsg.textContent='Optimize failed: '+err.message;}finally{optBtn.disabled=false;}});
-  document.querySelectorAll('[data-sec]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)hidden.delete(cb.dataset.sec);else hidden.add(cb.dataset.sec);render();saveS();}));
-  document.getElementById('sec-all').addEventListener('click',()=>{hidden.clear();render();saveS();});
+  document.querySelectorAll('[data-sec]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.checked)hidden.delete(cb.dataset.sec);else hidden.add(cb.dataset.sec);render();refreshLists();saveS();apply();}));
+  document.getElementById('sec-all').addEventListener('click',()=>{hidden.clear();render();refreshLists();saveS();apply();});
   document.addEventListener('click',e=>{const m=document.getElementById('secmenu'); if(m.open&&!m.contains(e.target))m.open=false;});
   document.getElementById('secmenu').addEventListener('toggle',e=>{const m=e.target; if(m.open){const b=m.querySelector('summary').getBoundingClientRect(); m.querySelector('.menu').style.top=Math.round(b.bottom+4)+'px';}});
-  render();
-  // saved views ("profiles", e.g. MICU, Consults): a profile is a copy of every display setting this page keeps in
-  // localStorage, i.e. every cores-report-* key except the per-patient values (cores-report-data-*) and the profiles
-  // themselves, so a setting added later is saved with it too. Applying one replaces all of those settings and reloads.
+  // Initialize UI state
+  buildMenu(); buildTeamChips(); buildFields(); refreshLists(); syncRailVisibility(); render(); sortBy('location',1); apply();
+  document.addEventListener('cores-rows-changed',()=>{buildTeamChips(); refreshLists(); apply();});
+  // Saved views ("profiles", e.g. MICU, Consults)
   const KEYP='cores-report-profiles-v1', KEYPA='cores-report-profile-active-v1';
   const isPref=k=>k.startsWith('cores-report-')&&!k.startsWith('cores-report-data-')&&!k.startsWith('cores-report-profile');
   const profSel=document.getElementById('prof'), profMenu=document.getElementById('profmenu'), profFile=document.getElementById('prof-file');
@@ -882,13 +1159,13 @@ JS = """
   try{const s=JSON.parse(localStorage.getItem(KEYP)||'null'); if(s&&typeof s==='object')profs=s; active=localStorage.getItem(KEYPA)||'';}catch(e){}
   if(!profs[active])active='';
   const saveP=()=>{try{localStorage.setItem(KEYP,JSON.stringify(profs));localStorage.setItem(KEYPA,active);return true;}catch(e){alert('Could not save profiles: '+e.message);return false;}};
-  function listP(){  // the active profile is marked when the view has been changed since it was saved or applied
+  function listP(){
     const changed=active&&!same(profs[active],snap());
     profSel.innerHTML='<option value="">(unsaved)</option>'+Object.keys(profs).sort((a,b)=>a.localeCompare(b)).map(n=>{
       const o=document.createElement('option'); o.value=n; o.textContent=n+(n===active&&changed?' (changed)':''); return o.outerHTML;}).join('');
     profSel.value=active;
   }
-  listP(); setInterval(()=>{if(document.activeElement!==profSel)listP();},2000);  // widths, Optimize and the rest change settings without telling us
+  listP(); setInterval(()=>{if(document.activeElement!==profSel)listP();},2000);
   const askName=(msg,def)=>{const n=(prompt(msg,def||'')||'').trim(); if(!n)return ''; if(profs[n]&&n!==def&&!confirm('Replace the profile "'+n+'"?'))return ''; return n;};
   function saveAs(){const n=askName('Name for this view (e.g. MICU, Consults):'); if(!n)return; profs[n]=snap(); active=n; saveP(); listP();}
   function applyP(n){
@@ -916,13 +1193,12 @@ JS = """
     Object.assign(profs,got); saveP(); listP(); alert('Imported '+names.length+' profile'+(names.length>1?'s':'')+': '+names.join(', '));
   }).catch(e=>alert('Could not import: '+e.message));});
   document.addEventListener('click',e=>{if(profMenu.open&&!profMenu.contains(e.target))profMenu.open=false;});
-  // `cores print`: a URL ending in #print opens the print dialog as soon as the page is ready; #print-close also
-  // closes the window after printing (Edge/Chrome --kiosk-printing then sends it straight to the default printer)
-  const h=(location.hash||'').replace(/^#/,''), qp=new URLSearchParams(location.search).get('print');  // not `q`: that is the search box above
+  // `cores print`: #print or #print-close opens the print dialog once ready
+  const h=(location.hash||'').replace(/^#/,''), qp=new URLSearchParams(location.search).get('print');
   const auto=(h==='print'||h==='print-close')?h:(qp==='1'?'print':'');
   window.__coresAutoPrint=auto;
   if(auto){
-    try{history.replaceState(null,'',location.pathname);}catch(e){}  // so a reload or a restored tab does not print again
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
     if(auto==='print-close')window.addEventListener('afterprint',()=>setTimeout(()=>window.close(),300));
     const go=()=>setTimeout(()=>window.print(),400);
     if(document.readyState==='complete')go(); else window.addEventListener('load',go);
@@ -1463,12 +1739,15 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
     plan = ''.join(f'<li>{e(re.sub(r"^- ?", "", p))}</li>' for p in r['sit_awareness'])
     age = re.sub(r'\D', '', r['age'])
     sev = r.get('severity', '') or ''
+    vented = 1 if (r.get('vent') or 'vent' in (r.get('o2_delivery') or '').lower()) else 0
+    raw_team = (r.get('team') or '').strip()
     data = {
         'location': r['location'], 'unit': r['unit'], 'pname': r['patient_name'], 'sev': sev.lower(),
         'sevrank': SEV_RANK.get(sev.lower(), 9), 'los': r['los_days'] or 0, 'age': age or 0, 'o2': r.get('o2_delivery', ''),
-        'tasks': len(r['tasks']), 'drips': len((r.get('meds') or {}).get('infusions', [])), 'text': row_text(r, uloc), 'uloc': uloc,
-        'team': r.get('team', ''),  # the patient's team in CORES (from the capture), behind the Team field
-        'pid': r.get('mrn') or f"{r['patient_name']}|{r.get('dob', '')}",  # key for the values typed on the report and for Don't print (MRN; name+DOB if none)
+        'vent': vented, 'tasks': len(r['tasks']), 'drips': len((r.get('meds') or {}).get('infusions', [])),
+        'text': row_text(r, uloc), 'uloc': uloc,
+        'team': raw_team,  # the patient's team in CORES (from the capture), behind the Team chip
+        'pid': r.get('mrn') or f"{r['patient_name']}|{r.get('dob', '')}",  # key for typed values and Don't print (MRN; name+DOB if none)
     }
     attrs = ' '.join(f'data-{k}="{e(v)}"' for k, v in data.items())
     io, labs = render_io(r, report_date), render_labs(r)
@@ -1476,18 +1755,23 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
     roombed = e(r['room']) + (f'-<span data-name="Bed">{e(r["bed"])}</span>' if r['bed'] else '')
     tint = f' style="--unit:{unit_color}"' if unit_color else ''
     where = f'{r["location"]} · {uloc}' if uloc else r['location']
-    unsure = ' title="Not confirmed yet: correct it in unit_locations.json"' if uloc.endswith(' ?') else ''
-    loc_line = f'<span class="pid uloc" data-name="Building"{unsure}><b>Building</b> {e(uloc)}</span>' if uloc else ''
     chip = (f'<div class="bedchip" data-name="Location block" title="{e(where)}"{tint}><span class="u" data-name="Unit">{e(r["unit"])}</span>'
             + (f'<span class="rb" data-name="Room">{roombed}</span>' if r['room'] else '') + '</div>')
+    if raw_team:
+        t_ey, t_sep, t_mn = raw_team.partition(' - ')
+        if not t_sep:
+            t_ey, t_sep, t_mn = raw_team.partition(' / ')
+        t_ey, t_mn = (t_ey.strip(), t_mn.replace(' - ', ' · ').strip()) if t_sep else ('Team', raw_team)
+        tchip = f'<div class="teamchip auto" data-name="Team chip"><span class="tc-face"><span class="tc-ey">{e(t_ey)}</span><span class="tc-val">{e(t_mn)}</span></span></div>'
+    else:
+        tchip = '<div class="teamchip empty" data-name="Team chip"><span class="tc-face"><span class="tc-add">+ Team</span></span></div>'
     tags = sev_chip(sev)
     return f'''
 <tbody class="blk" {attrs} data-name="Patient block">
 <tr class="main">
- <td class="pt snapcell" data-name="Snapshot column"><div class="snap" data-name="Snapshot flow"><div class="pthead">{chip}{name}</div>
+ <td class="pt snapcell" data-name="Snapshot column"><div class="snap" data-name="Snapshot flow"><div class="pthead"><div class="ptchips">{chip}{tchip}</div>{name}</div>
    <div class="pid"><span data-name="MRN"><b>MRN</b> {e(r["mrn"])}</span><span data-name="Date of birth"><b>DOB</b> {e(r["dob"])} <span class="kv">(<span data-name="Age">{e(r["age"])}</span> <span data-name="Sex">{e(r["sex"])}</span>)</span></span></div>
    <span class="pid" data-name="Code status"><b>Code</b> {e(r["code_status"]) or "—"}</span>
-   {loc_line}
    <div class="ufields" data-name="Custom fields"></div>
    {('<div class="pttags">' + tags + '</div>') if tags else ''}{care}
    {admit}<div class="sec" data-name="Patient summary"><h4>Patient Summary</h4>{narrative or '<p class="empty">No summary</p>'}</div>{status}{('<div class="sec"><h4>Notes</h4>' + notes + '</div>') if notes else ''}
@@ -1498,6 +1782,40 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
  <td class="notes" data-name="Notes column"><textarea class="notein" rows="3" placeholder="Type or handwrite" aria-label="Notes" data-name="Typed notes"></textarea><div class="notetxt"></div></td>
 </tr>
 </tbody>'''
+
+
+def render_building_legend(units, locs, colors):
+    """HTML inside #bldg-legend mapping the report's units to their buildings from unit_locations.json, and the sorted
+    list of building names present on this report."""
+    by_bldg, unlisted = {}, []
+    for u in units:
+        loc, ok = locs.get(u.strip().upper(), ('', True))
+        if loc:
+            by_bldg.setdefault(loc, []).append((u, ok))
+        else:
+            unlisted.append(u)
+    if not by_bldg:
+        return '', []
+    bldgs = sorted(by_bldg)
+    groups = []
+    for b in bldgs:
+        chips = ''.join(
+            f'<span class="bl-u" data-unit="{e(u)}" data-name="Building legend unit"'
+            + (f' style="--unit:{colors[u]}"' if colors.get(u) else '')
+            + (' title="Not confirmed yet: correct it in unit_locations.json"' if not ok else f' title="Filter to {e(u)}"')
+            + f'>{e(u)}{" ?" if not ok else ""}</span>'
+            for u, ok in by_bldg[b]
+        )
+        groups.append(f'<span class="bl-g" data-name="Building legend group"><span class="bl-b" data-bldg="{e(b)}" title="Filter to {e(b)}">{e(b)}</span>{chips}</span>')
+    if unlisted:
+        uchips = ''.join(
+            f'<span class="bl-u" data-unit="{e(u)}" data-name="Building legend unit"'
+            + (f' style="--unit:{colors[u]}"' if colors.get(u) else '')
+            + f' title="No building in unit_locations.json · click to filter to {e(u)}">{e(u)}</span>'
+            for u in unlisted
+        )
+        groups.append(f'<span class="bl-g" data-name="Building legend group"><span class="bl-b bl-un" data-bldg=" " title="Units not listed in unit_locations.json">Unlisted</span>{uchips}</span>')
+    return '<span class="bl-t">Buildings</span>' + ''.join(groups), bldgs + ([' '] if unlisted else [])
 
 
 def sections_menu():
@@ -1519,8 +1837,8 @@ def options(values):
 
 
 def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_locations=None):
-    """The Daily Report page. paper ('letter' or 'legal') and orientation are what it prints on until the toolbar's
-    Paper switches are changed; bw=True starts it in black and white until the toolbar's B&W box is changed.
+    """The Daily Report page. paper ('letter' or 'legal') and orientation are what it prints on until the control deck's
+    Paper switches are changed; bw=True starts it in black and white until the B&W box is changed.
     unit_locations is {UNIT: (location, verified)}; by default it is read from unit_locations.json."""
     orient = 'portrait' if orientation == 'portrait' else 'landscape'
     paper = paper if paper in PAPERS else DEFAULT_PAPER
@@ -1536,6 +1854,10 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
     rows = ''.join(render_row(r, h.get('report_date', ''), colors.get(r['unit']), unit_location(locs, r['unit'])) for r in recs)
     unit_opts = ''.join(f'<option value="{e(u)}">{e(u)}' + (f' · {e(unit_location(locs, u))}' if unit_location(locs, u) else '')
                         + '</option>' for u in units)
+    bldg_html, bldg_list = render_building_legend(units, locs, colors)
+    bldg_opts = ''.join(f'<option value="{e(b)}">{"Unlisted" if b == " " else e(b)}</option>' for b in bldg_list)
+    bldg_filter = f'<label id="f-bldg-l">Building <select id="f-bldg"><option value="">All</option>{bldg_opts}</select></label>' if bldg_list else ''
+    bldg_dis = '' if bldg_html else ' disabled title="No unit buildings configured in unit_locations.json"'
     rid = hashlib.sha1(f'{data.get("source", "")}|{h.get("report_date", "")}'.encode()).hexdigest()[:12]  # keys its blank blocks
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">{renderer_meta(orient, bw, paper)}<title>ICU Daily Report {e(team)} — {e(h.get("report_date", ""))}</title>
@@ -1547,37 +1869,62 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
 <div class="conf">CONFIDENTIAL — contains PHI. Handle and dispose of properly.</div></div>
 <div class="meta">CORES data as of <b data-name="Report date">{e(h.get("report_date", ""))}</b> for <span data-name="Printed by">{e(h.get("printed_by", ""))}</span><br>{len(recs)} patients · rendered {gen}</div></div>
 <div class="toolbar" data-name="Toolbar">
- <input type="search" id="q" placeholder="Search anything (name, MRN, drug, diagnosis…)">
- <label>Unit <select id="f-unit"><option value="">All</option>{unit_opts}</select></label>
- <label>Severity <select id="f-sev"><option value="">All</option>{''.join(f'<option value="{e(s.lower())}">{e(s)}</option>' for s in sevs)}</select></label>
- <label>O2 <select id="f-o2"><option value="">All</option>{options(o2s)}</select></label>
- <label id="f-team-l">Team <select id="f-team"><option value="">All</option></select></label>
- <label><input type="checkbox" id="f-tasks"> Open tasks only</label>
- <label>Sort <select id="sort"><option value="location">Location</option><option value="pname">Name</option><option value="sevrank">Severity</option><option value="los">LOS</option><option value="age">Age</option><option value="tasks">Open tasks</option><option value="drips">Drips</option></select></label>
- <button id="reset" type="button">Reset</button>
- <label title="Count the patients shown and printed, above the table (printed too)">Breakdown <select id="brk-by"><option value="">Off</option></select></label>
- <button id="add-blank" type="button" title="Add an empty patient block at the end, to fill in by hand">+ Blank patient</button>
- <button id="unhide" type="button" title="Print every patient left out with Don't print">Print all</button>
- <button id="print" type="button">Print</button>
- <label title="Black and white, for a black-and-white printer: grays, hatching, bold and underlining in place of color"><input type="checkbox" id="bw"> B&amp;W</label>
- <label title="Paper size and orientation for printing; column widths are kept separately for each">Paper <select id="paper">{''.join(f'<option value="{p}"{" selected" if p == paper else ""}>{p.title()}</option>' for p in PAPERS)}</select>
-  <select id="orient" aria-label="Orientation">{''.join(f'<option value="{o}"{" selected" if o == orient else ""}>{o.title()}</option>' for o in ('landscape', 'portrait'))}</select></label>
- <button id="optimize" type="button" title="Choose the column widths that fit the shown patients on the fewest printed pages">Optimize widths</button>
- <label title="The narrowest Optimize widths may make the Notes column (for handwriting), in inches on paper; any width the other columns do not need goes to Notes">Notes &ge; <input type="number" id="notes-min" min="0" max="6" step="0.1" value="0.75"> in</label>
- <button id="cols" type="button" title="Restore the default column widths">Reset columns</button>
- <details class="secmenu fieldmenu" id="fieldmenu"><summary title="Your own per-patient fields (Team, Dispo, …), typed on the report and kept in this browser">Fields &#9662;</summary><div class="menu" data-name="Fields menu"><div class="grp-t">Fields in the Snapshot</div><div id="f-list"></div><div class="menu-foot"><input id="f-new" placeholder="New field, e.g. Dispo" maxlength="40"> <button id="f-add" type="button">Add</button></div><div class="menu-foot"><button id="f-forget" type="button" title="Erase every field value and typed note this browser holds, for all patients and reports">Forget typed data</button></div></div></details>
- <label title="A saved view: column widths, paper, B&amp;W, sections and the other display settings, restored in one click">View <select id="prof"><option value="">(unsaved)</option></select></label>
- <button id="prof-save" type="button" title="Save the current view into the selected profile">Save</button>
- <details class="secmenu" id="profmenu"><summary title="More profile actions">&#8943;</summary><div class="pmenu">
-  <button id="prof-saveas" type="button">Save as new profile…</button><button id="prof-revert" type="button">Undo changes since saved</button><button id="prof-rename" type="button">Rename…</button><button id="prof-del" type="button">Delete profile</button>
-  <button id="prof-export" type="button">Export profiles to a file…</button><button id="prof-import" type="button">Import profiles from a file…</button><input type="file" id="prof-file" accept=".json,application/json" hidden>
-  <div class="note">Profiles are kept in this browser only. Export them to carry them to another computer or browser.</div></div></details>
- <details class="secmenu" id="secmenu"><summary title="Choose which sections are shown">Sections &#9662;</summary><div class="menu">{sections_menu()}<div class="menu-foot"><button id="sec-all" type="button">Show all</button></div></div></details>
- <label title="Hover to see an element's name, click to copy it"><input type="checkbox" id="inspect"> Inspect</label>
- <span class="optmsg" id="opt-msg"></span>
- <span class="count" id="count"></span>
+ <div class="cband" data-name="Filter &amp; Sort controls">
+  <span class="ctag">Filter &amp; Sort</span>
+  <div class="cflow">
+   <input type="search" id="q" placeholder="Search name, MRN, drug, dx…">
+   <label>Unit <select id="f-unit"><option value="">All</option>{unit_opts}</select></label>
+   {bldg_filter}
+   <label id="f-team-l">Team <select id="f-team"><option value="">All</option></select></label>
+   <label>Severity <select id="f-sev"><option value="">All</option>{''.join(f'<option value="{e(s.lower())}">{e(s)}</option>' for s in sevs)}</select></label>
+   <label>O2 <select id="f-o2"><option value="">All</option>{options(o2s)}</select></label>
+   <label class="chk"><input type="checkbox" id="f-tasks"> Open tasks</label>
+   <span class="csep" aria-hidden="true"></span>
+   <label>Sort <select id="sort"><option value="location">Location</option><option value="pname">Name</option><option value="sevrank">Severity</option><option value="los">LOS</option><option value="age">Age</option><option value="tasks">Open tasks</option><option value="drips">Drips</option></select></label>
+   <button id="reset" type="button" title="Clear search and active filters">Reset</button>
+   <div class="cpush"><span class="count" id="count"></span></div>
+  </div>
+ </div>
+ <div class="cband" data-name="View &amp; Content controls">
+  <span class="ctag">View &amp; Content</span>
+  <div class="cflow">
+   <label title="A saved view: column widths, paper, B&amp;W, sections, legend and rail settings, restored in one click">Profile <select id="prof"><option value="">(unsaved)</option></select></label>
+   <button id="prof-save" type="button" title="Save the current view into the selected profile">Save</button>
+   <details class="secmenu" id="profmenu"><summary title="More profile actions">&#8943;</summary><div class="pmenu">
+    <button id="prof-saveas" type="button">Save as new profile…</button><button id="prof-revert" type="button">Undo changes since saved</button><button id="prof-rename" type="button">Rename…</button><button id="prof-del" type="button">Delete profile</button>
+    <button id="prof-export" type="button">Export profiles to a file…</button><button id="prof-import" type="button">Import profiles from a file…</button><input type="file" id="prof-file" accept=".json,application/json" hidden>
+    <div class="note">Profiles are kept in this browser only. Export them to carry them to another computer or browser.</div></div></details>
+   <span class="csep" aria-hidden="true"></span>
+   <details class="secmenu" id="secmenu"><summary id="sec-sum" title="Choose which sections and columns are shown">Sections &#9662;</summary><div class="menu">{sections_menu()}<div class="menu-foot"><button id="sec-all" type="button">Show all</button></div></div></details>
+   <details class="secmenu fieldmenu" id="fieldmenu"><summary title="Add extra per-patient fields (Dispo, …) in the Snapshot, kept in this browser">Fields &#9662;</summary><div class="menu" data-name="Fields menu"><div class="grp-t">Extra Snapshot fields</div><div class="fhint">Team has its own chip right of the location chip (hide it in Sections).</div><div id="f-list"></div><div class="menu-foot"><input id="f-new" placeholder="New field, e.g. Dispo" maxlength="40"> <button id="f-add" type="button">Add</button></div><div class="menu-foot"><button id="f-forget" type="button" title="Erase every field value (including typed Team overrides) and typed note this browser holds">Forget typed data</button></div></div></details>
+   <button id="rail-toggle" class="tbtn" type="button" title="Show or collapse the floating Team Status dashboard rail">Status rail</button>
+   <button id="bldg-toggle" class="tbtn" type="button"{bldg_dis or ' title="Show or hide the unit-to-building legend bar above the table (printed when shown)"'}>Building legend</button>
+   <span class="csep" aria-hidden="true"></span>
+   <button id="add-blank" type="button" title="Add an empty patient block at the end, to fill in by hand">+ Blank patient</button>
+   <div class="cpush"><label class="chk" title="Hover to see an element's glossary name, click to copy it"><input type="checkbox" id="inspect"> Inspect</label></div>
+  </div>
+ </div>
+ <div class="cband" data-name="Page &amp; Print controls">
+  <span class="ctag">Page &amp; Print</span>
+  <div class="cflow">
+   <label title="Paper size and orientation for printing; column widths are kept separately for each">Paper <select id="paper">{''.join(f'<option value="{p}"{" selected" if p == paper else ""}>{p.title()}</option>' for p in PAPERS)}</select>
+    <select id="orient" aria-label="Orientation">{''.join(f'<option value="{o}"{" selected" if o == orient else ""}>{o.title()}</option>' for o in ('landscape', 'portrait'))}</select></label>
+   <label class="chk" title="Black and white, for a black-and-white printer: grays, hatching, bold and underlining in place of color"><input type="checkbox" id="bw"> B&amp;W</label>
+   <label title="Print a compact patient-count summary strip above the table">Print summary <select id="brk-by"><option value="">Off</option></select></label>
+   <span class="csep" aria-hidden="true"></span>
+   <button id="optimize" type="button" title="Choose the column widths that fit the shown patients on the fewest printed pages">Optimize widths</button>
+   <label title="The narrowest Optimize widths may make the Notes column (for handwriting), in inches on paper; any width the other columns do not need goes to Notes">Notes &ge; <input type="number" id="notes-min" min="0" max="6" step="0.1" value="0.75"> in</label>
+   <button id="cols" type="button" title="Restore the default column widths">Reset columns</button>
+   <span class="optmsg" id="opt-msg"></span>
+   <div class="cpush">
+    <button id="unhide" type="button" title="Restore every patient left out with Don't print" hidden>Print all</button>
+    <button id="print" type="button">Print</button>
+   </div>
+  </div>
+ </div>
 </div>
 <div id="insp-tip"></div><div id="insp-toast"></div>
+<div class="bleg" id="bldg-legend" data-name="Building legend" hidden>{bldg_html}</div>
 <div class="brk" id="brk" data-name="Breakdown" hidden></div>
 <table class="rpt" id="rpt" data-name="Report table" data-day="{e(h.get("report_date", "")[:8])}" data-report="{rid}">
 <colgroup>{''.join(f'<col style="width:{w}">' for w in default_widths(paper, orient))}</colgroup>
@@ -1591,6 +1938,14 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
 </table>
 <div class="foot">Generated from {e(data.get("source", ""))} · {len(recs)} patients</div>
 </div>
+<aside class="srail noprint" id="status-rail" data-name="Team status rail" hidden>
+ <div class="srail-hd"><span class="sr-t" id="sr-title">Team Status</span><button type="button" class="sr-x" id="rail-close" title="Collapse status rail">&#10095;</button></div>
+ <div class="srail-tabs" role="tablist"><button type="button" data-rmode="team" class="on">Teams</button><button type="button" data-rmode="unit">Units</button><button type="button" data-rmode="loc" id="rtab-loc">Buildings</button></div>
+ <div class="srail-kpi" id="sr-kpi"></div>
+ <div class="srail-list" id="sr-list"></div>
+ <div class="srail-ft"><label title="Print a compact summary strip above the table">Print strip <select id="rail-brk"><option value="">Off</option></select></label><button type="button" class="sr-clr" id="sr-clear" hidden>All</button></div>
+</aside>
+<button type="button" class="rail-tab noprint" id="rail-tab" title="Open status rail" hidden>&#10094; Status <span class="rt-ct" id="rt-ct"></span></button>
 <script>{JS.replace('__COLPARTS__', json.dumps(COLPARTS)).replace('__UNITCOLORS__', script_json(colors)).replace('__PAPERS__', json.dumps(PAPERS)).replace('__DATAMIN__', str(DATA_MIN_PX)).replace('__DEFW__', json.dumps({f'{p} {o}': default_widths(p, o) for p in PAPERS for o in ('landscape', 'portrait')}))}</script>
 </body></html>'''
 
