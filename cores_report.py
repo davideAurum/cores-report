@@ -204,25 +204,25 @@ h1{font-size:17px;line-height:1.2;margin:0;font-weight:600}
 .rpt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:var(--uab-green);color:#fff;border-bottom:3px solid var(--teal);border-radius:4px 4px 0 0;padding:8px 12px;margin-bottom:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .rpt-head .eyebrow{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal-30);margin-bottom:2px}
 .rpt-head .team{color:var(--teal-30)}
-.rpt-head .meta{color:rgba(255,255,255,.88);text-align:right;font-size:9.5px;line-height:1.4} .rpt-head .meta b{color:#fff}
+.rpt-head .meta{flex:none;color:rgba(255,255,255,.88);text-align:right;font-size:9.5px;line-height:1.4} .rpt-head .meta b{color:#fff}
 .conf{font-weight:600;color:rgba(255,255,255,.88);letter-spacing:.3px;font-size:9.5px;margin-top:2px}
 /* Categorized control deck attached beneath .rpt-head: Filter & Sort, View & Content, Page & Print */
 .toolbar{background:#f5faf8;border:1px solid var(--teal-30);border-top:0;border-radius:0 0 4px 4px;margin-bottom:8px;font-size:10.5px}
 .toolbar .cband{display:flex;align-items:center;gap:8px;padding:3.5px 10px}
 .toolbar .cband + .cband{border-top:1px solid #d7ece5}
 .toolbar .ctag{flex:none;width:84px;font-size:8.5px;font-weight:700;letter-spacing:.65px;text-transform:uppercase;color:var(--uab-green);user-select:none}
-.toolbar .cflow{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;flex:1 1 auto;min-width:0}
-@media (min-width:980px){.toolbar .cband:first-child .cflow{flex-wrap:nowrap}}
+.toolbar .cflow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;flex:1 1 auto;min-width:0}
 .toolbar .csep{width:1px;height:14px;background:var(--teal-30);flex:none}
+body.portrait .toolbar .csep{display:none}
 .toolbar .cpush{margin-left:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;flex:none}
-.toolbar label{display:inline-flex;align-items:center;gap:3px;color:var(--mute);white-space:nowrap;min-width:0}
+.toolbar label{display:inline-flex;align-items:center;gap:3px;color:var(--mute);white-space:nowrap;flex:none}
 .toolbar label.chk{color:var(--ink);cursor:pointer;padding:1px 5px;border:1px solid transparent;border-radius:3px}
 .toolbar label.chk:hover{background:rgba(26,86,50,.05)}
 .toolbar input[type=search]{width:165px;min-width:110px;flex:0 1 165px;padding:2px 6px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
 .toolbar input[type=number]{width:44px;padding:1.5px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
 .toolbar select{field-sizing:content;min-width:46px;max-width:145px;padding:1.5px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff;color:var(--ink)}
 .toolbar .cband:first-child select{max-width:145px} .toolbar #f-sev,.toolbar #f-o2{max-width:92px}
-.toolbar button{padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap;transition:border-color .12s,background-color .12s}
+.toolbar button{flex:none;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap;transition:border-color .12s,background-color .12s}
 .toolbar button:hover:not(:disabled){border-color:var(--uab-green)}
 .toolbar button:disabled{opacity:.45;cursor:default}
 .toolbar button.tbtn.on{background:var(--teal-10);border-color:var(--teal);color:var(--lair);font-weight:600}
@@ -231,12 +231,11 @@ h1{font-size:17px;line-height:1.2;margin:0;font-weight:600}
 .toolbar #print:hover{background:var(--lair)}
 .toolbar #unhide[hidden]{display:none}
 .toolbar input:focus-visible,.toolbar select:focus-visible,.toolbar button:focus-visible,.secmenu summary:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
-.toolbar .count{color:var(--mute);font-weight:500;white-space:nowrap}
-.secmenu{position:relative} .secmenu summary{list-style:none;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;user-select:none;white-space:nowrap}
+.secmenu{position:relative;flex:none} .secmenu summary{list-style:none;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;user-select:none;white-space:nowrap}
 .secmenu summary:hover{border-color:var(--uab-green)}
 .secmenu summary.has-hid{background:var(--teal-10);border-color:var(--teal);color:var(--lair);font-weight:600}
 .secmenu summary::-webkit-details-marker{display:none}
-.secmenu .menu{position:fixed;left:8px;right:8px;top:60px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;max-height:calc(100vh - 80px);overflow:auto;max-width:1100px;margin:0 auto}
+.secmenu .menu{position:fixed;left:8px;right:8px;top:60px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;max-height:calc(100vh - 104px);overflow:auto;max-width:1100px;margin:0 auto}
 .secmenu .grp{margin-bottom:6px} .secmenu .grp-t{font-weight:700;color:var(--accent);margin-bottom:2px;border-bottom:2px solid var(--teal)}
 .secmenu label{display:block;color:var(--ink);white-space:nowrap;padding:1px 0} .secmenu label.sub{padding-left:14px;color:var(--mute)} .secmenu label input{margin:0 4px 0 0;vertical-align:-1px}
 .secmenu .menu-foot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px} .secmenu .menu-foot button{padding:2px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;font:inherit;cursor:pointer}
@@ -356,7 +355,7 @@ p{margin:0 0 4px} ul{margin:0;padding-left:14px} li{margin:0 0 2px}
 body.inspect [data-name]{cursor:crosshair}
 body.inspect .insp-hl{outline:2px solid var(--trust);outline-offset:1px;background:rgba(104,198,184,.22)!important}
 #insp-tip{position:fixed;z-index:99;background:var(--lair);color:#fff;font-size:11px;padding:3px 8px;border-radius:3px;pointer-events:none;display:none;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-#insp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:var(--uab-green);color:#fff;font-size:12px;padding:6px 12px;border-radius:4px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#insp-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:99;background:var(--uab-green);color:#fff;font-size:12px;padding:6px 12px;border-radius:4px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .foot{color:var(--mute);font-size:9px;margin-top:8px;text-align:center}
 .toolbar .optmsg{color:var(--mute);font-size:9.5px}
 /* Extra custom fields typed on the report (Dispo, …, in the Snapshot) and typed Notes. Team has its own chip above. */
@@ -393,7 +392,7 @@ body.inspect .insp-hl{outline:2px solid var(--trust);outline-offset:1px;backgrou
 .brk .bk{display:inline-flex;gap:4px;align-items:baseline;padding:0 7px;border:1.5px solid var(--unit,var(--mute));border-radius:9px;color:var(--unit,var(--mute));font-weight:700;white-space:nowrap}
 .brk .bk b{color:var(--ink)} .brk .bk.tot{border-color:var(--ink);color:var(--ink)} .brk .bk.bl{border-style:dashed}
 /* Floating Team Status rail (screen only): collapsible sticky side rail with Teams / Units / Buildings census & click-to-filter */
-.srail{position:fixed;top:12px;right:12px;width:238px;max-height:calc(100vh - 24px);z-index:16;background:#fff;border:1px solid var(--line);border-top:3px solid var(--uab-green);border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.13);display:flex;flex-direction:column;font-size:10px;overflow:hidden}
+.srail{position:fixed;top:12px;right:12px;width:238px;max-height:calc(100vh - 46px);z-index:16;background:#fff;border:1px solid var(--line);border-top:3px solid var(--uab-green);border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.13);display:flex;flex-direction:column;font-size:10px;overflow:hidden}
 .srail[hidden],.rail-tab[hidden]{display:none!important}
 .srail-hd{background:var(--uab-green);color:#fff;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .srail-hd .sr-t{font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
@@ -459,7 +458,18 @@ body.bw .srail{border-top-color:#000} body.bw .srail-hd,body.bw .rail-tab{backgr
 .pm{position:absolute;left:-30000px;top:0;font-size:9px;line-height:1.22;background:#fff}
 .pm .rpt thead th{position:static} .pm .rpt > thead > tr > th,.pm .rpt > tbody > tr > td{padding:3px 5px} .pm .pmw{display:flow-root}
 .pm .rpt > tbody > tr > td.snapcell{padding:0} .pm .snap,.pm .snap-ghost{padding:3px 5px}
-@media screen{body{background:#e6e7e8}body.rail-open{padding-right:262px}.page{background:#fff;padding:14px 18px;box-shadow:0 0 6px rgba(0,0,0,.15);max-width:1800px;margin:0 auto}}
+@media screen{
+  body{background:#e6e7e8;padding-bottom:42px}
+  body.rail-open{padding-right:262px}
+  .page{background:#fff;padding:14px 18px;box-shadow:0 0 6px rgba(0,0,0,.15);max-width:1800px;margin:0 auto}
+  .foot{position:fixed;left:0;right:0;bottom:0;z-index:18;margin:0;padding:5px 16px;background:#f5faf8;border-top:2px solid var(--teal);box-shadow:0 -2px 8px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;text-align:left}
+  .foot .count{flex:none;color:var(--ink);font-weight:600;white-space:nowrap;padding:1px 0}
+  .foot .count.filtered{background:var(--teal-10);border:1px solid var(--teal);color:var(--lair);padding:0 7px;border-radius:9px}
+  .foot .foot-src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+  body.bw .foot{background:#fff;border-top-color:#000;color:#000}
+  body.bw .foot .foot-src{color:#444}
+  body.bw .foot .count.filtered{background:#ececec;border-color:#000;color:#000}
+}
 @media print{
   body{padding:0;font-size:9px;line-height:1.22}
   .page{padding:0}
@@ -969,6 +979,7 @@ JS = """
     });
     const anyFilter=!!(q.value.trim()||unit.value||(bldg&&bldg.value)||sev.value||o2.value||team.value||tasks.checked);
     resetBtn.classList.toggle('active',anyFilter);
+    cnt.classList.toggle('filtered',anyFilter);
     cnt.textContent='Showing '+n+' of '+real+' patients'+(nx?' ('+nx+' not printed)':'')+(nb?' + '+nb+' blank':'');
     syncBldgLegend();
     drawBreakdown();
@@ -1035,6 +1046,7 @@ JS = """
     secSum.textContent=(nhid?'Sections ('+nhid+' hidden) \\u25be':'Sections \\u25be');
     secSum.classList.toggle('has-hid',nhid>0);
     teamL.style.display=eff.has('Team chip')?'none':'';
+    document.body.classList.toggle('portrait',orient==='portrait');
     const pw=PAPERS[paper].map(x=>(x-.6)*96), W=orient==='portrait'?pw[0]:pw[1];
     pageSz.textContent='@page{size:'+paper+' '+orient+';margin:.3in} @media screen{.page{width:'+Math.round(W+36)+'px;max-width:none}}'; orientSel.value=orient; paperSel.value=paper;
   }
@@ -1863,11 +1875,12 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
     bldg_filter = f'<label id="f-bldg-l">Building <select id="f-bldg"><option value="">All</option>{bldg_opts}</select></label>' if bldg_list else ''
     bldg_dis = '' if bldg_html else ' disabled title="No unit buildings configured in unit_locations.json"'
     rid = hashlib.sha1(f'{data.get("source", "")}|{h.get("report_date", "")}'.encode()).hexdigest()[:12]  # keys its blank blocks
+    body_cls = ' '.join(x for x in ('bw' if bw else '', 'portrait' if orient == 'portrait' else '') if x)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">{renderer_meta(orient, bw, paper)}<title>ICU Daily Report {e(team)} — {e(h.get("report_date", ""))}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>{CSS}</style>
 <style id="pagesz">@page{{size:{paper} {orient};margin:.3in}}</style></head>
-<body{' class="bw"' if bw else ''}><div class="page">
+<body{f' class="{body_cls}"' if body_cls else ''}><div class="page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="bw-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#fff"/><line x1="0" y1="0" x2="0" y2="3" stroke="#444" stroke-width="1.1"/></pattern></defs></svg>
 <div class="rpt-head" data-name="Report header"><div><div class="eyebrow">UAB Medicine &middot; CORES Daily Report</div><h1 data-name="Source report format">{e(h.get("report_format", "ICU Daily Report"))} &nbsp;<span class="team" data-name="Current service / team">{e(team)}</span></h1>
 <div class="conf">CONFIDENTIAL — contains PHI. Handle and dispose of properly.</div></div>
@@ -1883,10 +1896,10 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
    <label>Severity <select id="f-sev"><option value="">All</option>{''.join(f'<option value="{e(s.lower())}">{e(s)}</option>' for s in sevs)}</select></label>
    <label>O2 <select id="f-o2"><option value="">All</option>{options(o2s)}</select></label>
    <label class="chk"><input type="checkbox" id="f-tasks"> Open tasks</label>
-   <span class="csep" aria-hidden="true"></span>
-   <label>Sort <select id="sort"><option value="location">Location</option><option value="pname">Name</option><option value="sevrank">Severity</option><option value="los">LOS</option><option value="age">Age</option><option value="tasks">Open tasks</option><option value="drips">Drips</option></select></label>
-   <button id="reset" type="button" title="Clear search and active filters">Reset</button>
-   <div class="cpush"><span class="count" id="count"></span></div>
+   <div class="cpush">
+    <label>Sort <select id="sort"><option value="location">Location</option><option value="pname">Name</option><option value="sevrank">Severity</option><option value="los">LOS</option><option value="age">Age</option><option value="tasks">Open tasks</option><option value="drips">Drips</option></select></label>
+    <button id="reset" type="button" title="Clear search and active filters">Reset</button>
+   </div>
   </div>
  </div>
  <div class="cband" data-name="View &amp; Content controls">
@@ -1940,7 +1953,7 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
 </tr></thead>
 {rows}
 </table>
-<div class="foot">Generated from {e(data.get("source", ""))} · {len(recs)} patients</div>
+<div class="foot" id="rpt-foot" data-name="Report footer"><span class="count noprint" id="count" data-name="Patient count"></span><span class="foot-src">Generated from {e(data.get("source", ""))} &middot; {len(recs)} patients</span></div>
 </div>
 <aside class="srail noprint" id="status-rail" data-name="Team status rail" hidden>
  <div class="srail-hd"><span class="sr-t" id="sr-title">Team Status</span><button type="button" class="sr-x" id="rail-close" title="Collapse status rail">&#10095;</button></div>

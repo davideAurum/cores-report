@@ -104,6 +104,11 @@ class ReportMarkupTests(unittest.TestCase):
                     'prof', 'prof-save', 'secmenu', 'fieldmenu', 'rail-toggle', 'bldg-toggle', 'add-blank', 'inspect',
                     'paper', 'orient', 'bw', 'brk-by', 'optimize', 'notes-min', 'cols', 'unhide', 'print'):
             self.assertIn(f'id="{cid}"', html, cid)
+        # Showing X of Y patients (#count) lives in the Report footer, not inside the Toolbar
+        toolbar_html = html.split('<div class="toolbar"', 1)[1].split('<div id="insp-tip">', 1)[0]
+        foot_html = html.split('<div class="foot" id="rpt-foot"', 1)[1].split('</div>', 1)[0]
+        self.assertNotIn('id="count"', toolbar_html)
+        self.assertIn('id="count"', foot_html)
 
     def test_floating_status_rail_markup_is_present_and_noprint(self):
         html = cores_report.render(sample_report(4))
@@ -166,20 +171,53 @@ try {{
   const {{ targetId }} = await send('Target.createTarget', {{ url: pathToFileURL({json.dumps(str(report_file))}).href }});
   const {{ sessionId }} = await send('Target.attachToTarget', {{ targetId, flatten: true }});
   await send('Runtime.enable', {{}}, sessionId);
-  await send('Emulation.setDeviceMetricsOverride', {{ width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }}, sessionId);
+  await send('Emulation.setDeviceMetricsOverride', {{ width: 1600, height: 700, deviceScaleFactor: 1, mobile: false }}, sessionId);
   await sleep(400);
   const r = await send('Runtime.evaluate', {{
     returnByValue: true,
     expression: `(() => {{
-      // 0. Filter & Sort band keeps search, filters, sort, reset, and Showing X of Y patients on one single line
+      // 0a. Landscape Filter & Sort band keeps search through Reset on one single line
       const qR = document.getElementById('q').getBoundingClientRect();
-      const cR = document.getElementById('count').getBoundingClientRect();
-      const singleLineFilter = Math.abs((qR.top + qR.height / 2) - (cR.top + cR.height / 2)) < 4;
+      const rstR = document.getElementById('reset').getBoundingClientRect();
+      const singleLineFilter = Math.abs((qR.top + qR.height / 2) - (rstR.top + rstR.height / 2)) < 4;
+      // 0b. Frozen screen footer stays pinned to viewport bottom before and after scrolling, holding #count
+      const foot = document.getElementById('rpt-foot'), cnt = document.getElementById('count');
+      const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+      const footFixed0 = getComputedStyle(foot).position === 'fixed'
+        && Math.abs(foot.getBoundingClientRect().bottom - vh) <= 1
+        && foot.contains(cnt) && cnt.textContent.startsWith('Showing 6 of 6 patients');
+      window.scrollTo(0, 450);
+      const footFixedScrolled = window.scrollY > 100
+        && Math.abs(foot.getBoundingClientRect().bottom - vh) <= 1
+        && Math.abs(foot.getBoundingClientRect().left) <= 1
+        && Math.abs(foot.getBoundingClientRect().right - vw) <= 1;
+      window.scrollTo(0, 0);
+      // 0c. Switching to Portrait wraps Filter & Sort cleanly with zero overlapping or overflowing controls
+      const orientSel = document.getElementById('orient');
+      orientSel.value = 'portrait';
+      orientSel.dispatchEvent(new Event('change', {{ bubbles: true }}));
+      const tbRect = document.querySelector('.toolbar').getBoundingClientRect();
+      const items = [...document.querySelectorAll('.toolbar .cband:first-child .cflow > input, .toolbar .cband:first-child .cflow > label, .toolbar .cband:first-child .cpush > *')]
+        .filter(el => getComputedStyle(el).display !== 'none');
+      const rects = items.map(el => el.getBoundingClientRect());
+      let portraitNoOverlap = rects.every(b => b.width > 20 && b.right <= tbRect.right + 1 && b.left >= tbRect.left - 1);
+      for (let i = 0; i < rects.length; i++) {{
+        const sel = items[i].querySelector && items[i].querySelector('select');
+        if (sel && sel.getBoundingClientRect().right > rects[i].right + 1) portraitNoOverlap = false;
+        for (let j = i + 1; j < rects.length; j++) {{
+          if (Math.abs(rects[i].top - rects[j].top) < 8) {{
+            if (!(rects[i].right <= rects[j].left + 1 || rects[j].right <= rects[i].left + 1)) portraitNoOverlap = false;
+          }}
+        }}
+      }}
+      orientSel.value = 'landscape';
+      orientSel.dispatchEvent(new Event('change', {{ bubbles: true }}));
       // 1. Rail open by default, click first team card to filter, sibling cards remain visible
       const initialCards = document.querySelectorAll('#sr-list .rcard').length;
       document.querySelector('#sr-list .rcard').click();
       const filteredShown = document.querySelectorAll('tbody.blk:not(.hide)').length;
       const cardsAfterClick = document.querySelectorAll('#sr-list .rcard').length;
+      const countFilteredCls = cnt.classList.contains('filtered');
       document.getElementById('sr-clear').click();
       const restoredShown = document.querySelectorAll('tbody.blk:not(.hide)').length;
       // 2. Collapse and re-open floating rail
@@ -212,7 +250,7 @@ try {{
       const matchedChips = Math.abs(tcH - bcH) <= 1 && Math.abs(isoH - bcH) <= 1 && isoH >= 26
         && tcS.borderTopWidth === '2px' && tcS.borderLeftWidth === '2px'
         && bcS.borderTopWidth === '2px' && isoS.borderTopWidth === '2px';
-      return {{ singleLineFilter, matchedChips, initialCards, filteredShown, cardsAfterClick, restoredShown, collapsedOk, reopenedOk, legendShown, bldgFiltered, nextEditing, updatedChip }};
+      return {{ singleLineFilter, footFixed0, footFixedScrolled, portraitNoOverlap, countFilteredCls, matchedChips, initialCards, filteredShown, cardsAfterClick, restoredShown, collapsedOk, reopenedOk, legendShown, bldgFiltered, nextEditing, updatedChip }};
     }})()`
   }}, sessionId);
   if (errs.length) throw new Error('Page errors: ' + errs.join('; '));
@@ -228,6 +266,10 @@ try {{
         self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
         res = json.loads(proc.stdout.strip())
         self.assertTrue(res['singleLineFilter'])
+        self.assertTrue(res['footFixed0'])
+        self.assertTrue(res['footFixedScrolled'])
+        self.assertTrue(res['portraitNoOverlap'])
+        self.assertTrue(res['countFilteredCls'])
         self.assertTrue(res['matchedChips'])
         self.assertEqual(res['initialCards'], 3)
         self.assertEqual(res['cardsAfterClick'], 3)
