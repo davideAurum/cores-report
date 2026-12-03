@@ -48,7 +48,7 @@ DEFAULT_PAPER = 'legal'
 # Volume and Labs side by side (the .duo container query switches at 352 px of content; 364 px with the cell's
 # padding and border, measured with CORES's two days of I&O). The others share the rest in these proportions.
 DATA_MIN_PX = 366   # 364 in print; 366 on screen, where cells have 1 px more padding a side
-COL_SHARES = [25, None, 23, 12]   # Snapshot, Data, Meds, Notes (Meds wide enough for two 140 px med-list columns)
+COL_SHARES = [28, None, 20.5, 11.5]   # Snapshot, Data, Meds, Notes (Meds wide enough for two 140 px med-list columns)
 
 
 def default_widths(paper, orient):
@@ -257,28 +257,29 @@ body.resizing{cursor:col-resize;user-select:none}
 .rpt > tbody.blk > tr.main > td{border-bottom:0}
 .rpt > tbody.blk{border-bottom:2px solid var(--accent)}
 .rpt > tbody.hide{display:none}
-/* Chip line (.ptchips): Team chip left, Location block next, then Severity chip and Isolation icon to the right; Patient name below */
+/* Chip line (.ptchips): Team chip left, Location block next (matched height & 2px stroke), then Severity chip and Isolation chip to the right */
 .pthead{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-bottom:3px}
-.ptchips{display:flex;flex-wrap:wrap;align-items:center;gap:3px;width:100%;min-width:0}
-.ptflags{display:inline-flex;align-items:center;gap:3px;flex:none}
+.ptchips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;min-width:0}
+.ptflags{display:inline-flex;align-items:center;gap:4px;flex:none}
 .ptflags:empty{display:none}
 .pthead .name{min-width:0;margin:0;line-height:1.18;overflow-wrap:break-word} .pthead .name > span{display:block}
-.bedchip{flex:none;min-width:38px;padding:1.5px 3px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.06;font-weight:700;color:var(--unit,var(--mute));display:inline-flex;flex-direction:column;justify-content:center}
-.bedchip .u{display:block;font-size:9px;letter-spacing:.3px} .bedchip .rb{display:block;font-size:10.5px}
-.teamchip{flex:0 1 auto;min-width:0;max-width:74px;padding:1.5px 4.5px 1.5px 4px;border:1.5px solid var(--tc,var(--teal));border-left-width:3px;border-radius:4px;background:color-mix(in srgb,var(--tc,var(--teal)) 9%,#fff);color:var(--tc,var(--teal));line-height:1.06;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.teamchip:hover{background:color-mix(in srgb,var(--tc,var(--teal)) 16%,#fff)}
+.bedchip,.teamchip{height:28px;padding:1px 5px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.08;font-weight:700;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bedchip{flex:none;min-width:44px;color:var(--unit,var(--mute));background:#fff}
+.bedchip .u,.teamchip .tc-ey{display:block;font-size:8px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bedchip .rb,.teamchip .tc-val{display:block;font-size:10.5px;font-weight:700;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.teamchip{flex:0 1 auto;min-width:44px;max-width:84px;border-color:var(--tc,var(--teal));background:color-mix(in srgb,var(--tc,var(--teal)) 8%,#fff);color:var(--tc,var(--teal));cursor:pointer}
+.teamchip .tc-ey{opacity:.88}
+.teamchip:hover{background:color-mix(in srgb,var(--tc,var(--teal)) 15%,#fff)}
 .teamchip:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
-.teamchip .tc-face{display:block;min-width:0}
-.teamchip .tc-ey{display:block;font-size:6.8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamchip .tc-val{display:block;font-size:9.8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamchip.empty{border:1px dashed var(--line);border-left-width:1px;background:transparent;color:var(--mute);padding:2px 5px}
+.teamchip .tc-face{display:block;min-width:0;max-width:100%}
+.teamchip.empty{border:2px dashed var(--line);background:transparent;color:var(--mute);padding:1px 6px}
 .teamchip.empty:hover{border-color:var(--uab-green);color:var(--uab-green);background:var(--teal-10)}
-.teamchip .tc-add{font-size:9px;font-weight:500;white-space:nowrap}
-.teamchip .tcin{display:none;width:96px;min-width:72px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;outline:0}
-.teamchip.editing{max-width:130px;background:#fff;border-color:var(--uab-green);border-left-width:3px;box-shadow:0 0 0 2px rgba(26,86,50,.18)}
+.teamchip .tc-add{font-size:9.5px;font-weight:600;white-space:nowrap}
+.teamchip .tcin{display:none;width:98px;min-width:74px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;text-align:center;outline:0}
+.teamchip.editing{max-width:132px;background:#fff;border-color:var(--uab-green);box-shadow:0 0 0 2px rgba(26,86,50,.18)}
 .teamchip.editing .tc-face{display:none} .teamchip.editing .tcin{display:block}
 .adm div{margin:0 0 1px}
-.sev{display:inline-block;padding:1px 5px;border-radius:9px;font-weight:700;font-size:8.8px;line-height:1.25;color:#fff;background:var(--mute);margin:0;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sev{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:11px;font-weight:700;font-size:9.2px;line-height:1;color:#fff;background:var(--mute);margin:0;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sev-watch{background:var(--watch);color:var(--ink)} .sev-unstable{background:var(--unstable)} .sev-stable{background:var(--stable)}
 .pt .name{font-size:12px;font-weight:700}
 .kv{color:var(--mute)} .kv b{color:var(--ink);font-weight:600}
@@ -326,8 +327,9 @@ p{margin:0 0 4px} ul{margin:0;padding-left:14px} li{margin:0 0 2px}
 /* its sections are ruled off from each other and, the first one shown too, from the identity lines above them */
 .snap > .sec,.snap > .sec.lead,.snap-ghost > .sec,.snap-ghost > .sec.lead{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
 .abn{color:var(--alert)}
-/* Isolation: a boxed biohazard icon on the chip line to the right */
-.iso{flex:none;color:var(--unstable);border:1.5px solid currentColor;border-radius:3px;padding:1px;display:inline-flex;align-items:center} .iso svg{display:block}
+/* Isolation chip: matching 28px chip height & 2px stroke on the chip line, with a prominent biohazard icon */
+.iso{flex:none;width:28px;height:28px;color:var(--unstable);background:#fdecea;border:2px solid currentColor;border-radius:4px;padding:0;display:inline-flex;align-items:center;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.iso svg{display:block;width:18px;height:18px}
 .lines{padding-left:12px;font-size:9.5px;color:var(--ink)} .lines li{margin:0} .lines .days{color:var(--mute);font-size:9px}
 .vitl .vi{white-space:nowrap} .vitl .vi:not(:last-child)::after{content:"|";margin:0 4px;color:var(--mute)} .vitl .vi.endvis::after{content:none} .vitl .unit{color:var(--mute)}
 .lab{width:100%;font-size:10px;border-collapse:collapse;table-layout:fixed;margin-bottom:4px}
@@ -433,6 +435,7 @@ body.bw .rpt-head .eyebrow,body.bw .rpt-head .team,body.bw .conf{color:#000} bod
 body.bw .rpt thead th{background:#ececec;color:#000;border-color:var(--line)} body.bw .rpt thead th[data-key]:hover{background:#ddd} body.bw .rpt thead th .dir{color:#000}
 body.bw .bedchip{border-color:#000;color:#000}
 body.bw .teamchip{border-color:#000;color:#000;background:#efefef} body.bw .teamchip.empty{background:transparent;border-color:#777;color:#555}
+body.bw .iso{background:#fff;border-color:#000;color:#000}
 body.bw .bleg{background:#fff;border-color:#000} body.bw .bleg .bl-u{border-color:#000;color:#000} body.bw .bleg .bl-u.on{background:#000;color:#fff}
 body.bw .care .allergies{color:#000;font-weight:700}
 body.bw .abn{color:#000;font-weight:700;text-decoration:underline} body.bw .labarr{color:#000} body.bw tspan[class^="lab-"]{fill:#000}
@@ -1063,7 +1066,7 @@ JS = """
   async function optimize(){
     const [W,PH]=page(), eff=effHidden(), n=cols.length, notes=COLNAME.indexOf('Notes column');
     const vis=COLNAME.map(c=>!eff.has(c)), idx=[...Array(n).keys()].filter(i=>vis[i]), ni=idx.indexOf(notes);
-    const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*148+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
+    const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*166+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
     const mins=idx.map(i=>i===notes?Math.max(KMIN,Math.ceil((parseFloat(notesMin.value)||0)*96/STEP)):i===snapc?Math.max(KMIN,Math.ceil(SNAPMIN/STEP)):i===datac?Math.max(KMIN,Math.ceil(DATAMIN/STEP)):KMIN), minSum=mins.reduce((a,b)=>a+b,0);
     const fixedCols=[...Array(n).keys()].filter(i=>vis[i]&&!idx.includes(i));
     if(!idx.length){optMsg.textContent='No columns to optimize';return;}
@@ -1731,7 +1734,7 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
     care = ''.join(f'<div data-name="{k}"><b>{k}</b> <span class="{k.lower()}"'
                    + (f' title="{e(full[k])}"' if full.get(k, v) != v else '') + f'>{e(v)}</span></div>' for k, v in care_items if v)
     care = f'<div class="care" data-name="Allergy / Diet block">{care}</div>' if care else ''
-    iso = (f'<span class="iso" data-name="Isolation tag" title="{e(r["isolation"])}">{icon("biohazard", 11, "currentColor", stroke=2.25)}</span>'
+    iso = (f'<span class="iso" data-name="Isolation tag" title="{e(r["isolation"])}">{icon("biohazard", 18, "currentColor", stroke=2.15)}</span>'
            if r.get('isolation') else '')
     name = render_name(r['patient_name'])
     handoff = ''.join(f'<div class="sec" data-name="{e(k)}"><h4>{e(k)}</h4><p>{e(v)}</p></div>' for k, v in (r.get('handoff') or {}).items())
