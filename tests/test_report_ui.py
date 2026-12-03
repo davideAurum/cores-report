@@ -166,10 +166,15 @@ try {{
   const {{ targetId }} = await send('Target.createTarget', {{ url: pathToFileURL({json.dumps(str(report_file))}).href }});
   const {{ sessionId }} = await send('Target.attachToTarget', {{ targetId, flatten: true }});
   await send('Runtime.enable', {{}}, sessionId);
+  await send('Emulation.setDeviceMetricsOverride', {{ width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }}, sessionId);
   await sleep(400);
   const r = await send('Runtime.evaluate', {{
     returnByValue: true,
     expression: `(() => {{
+      // 0. Filter & Sort band keeps search, filters, sort, reset, and Showing X of Y patients on one single line
+      const qR = document.getElementById('q').getBoundingClientRect();
+      const cR = document.getElementById('count').getBoundingClientRect();
+      const singleLineFilter = Math.abs((qR.top + qR.height / 2) - (cR.top + cR.height / 2)) < 4;
       // 1. Rail open by default, click first team card to filter, sibling cards remain visible
       const initialCards = document.querySelectorAll('#sr-list .rcard').length;
       document.querySelector('#sr-list .rcard').click();
@@ -199,7 +204,7 @@ try {{
       const nextEditing = rows[1].querySelector('.snap .teamchip').classList.contains('editing');
       rows[1].querySelector('.snap .teamchip .tcin').blur();
       const updatedChip = rows[0].querySelector('.snap .teamchip .tc-face').textContent;
-      return {{ initialCards, filteredShown, cardsAfterClick, restoredShown, collapsedOk, reopenedOk, legendShown, bldgFiltered, nextEditing, updatedChip }};
+      return {{ singleLineFilter, initialCards, filteredShown, cardsAfterClick, restoredShown, collapsedOk, reopenedOk, legendShown, bldgFiltered, nextEditing, updatedChip }};
     }})()`
   }}, sessionId);
   if (errs.length) throw new Error('Page errors: ' + errs.join('; '));
@@ -214,6 +219,7 @@ try {{
         proc = subprocess.run([NODE, str(driver)], capture_output=True, text=True, timeout=30)
         self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
         res = json.loads(proc.stdout.strip())
+        self.assertTrue(res['singleLineFilter'])
         self.assertEqual(res['initialCards'], 3)
         self.assertEqual(res['cardsAfterClick'], 3)
         self.assertLess(res['filteredShown'], res['restoredShown'])
