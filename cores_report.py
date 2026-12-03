@@ -48,7 +48,7 @@ DEFAULT_PAPER = 'legal'
 # Volume and Labs side by side (the .duo container query switches at 352 px of content; 364 px with the cell's
 # padding and border, measured with CORES's two days of I&O). The others share the rest in these proportions.
 DATA_MIN_PX = 366   # 364 in print; 366 on screen, where cells have 1 px more padding a side
-COL_SHARES = [22, None, 26, 12]   # Snapshot, Data, Meds, Notes (Meds wide enough for two 140 px med-list columns)
+COL_SHARES = [25, None, 23, 12]   # Snapshot, Data, Meds, Notes (Meds wide enough for two 140 px med-list columns)
 
 
 def default_widths(paper, orient):
@@ -158,7 +158,7 @@ def unit_colors(units):
 # Toggleable parts of the page, grouped for the Sections menu. Names are the data-name attributes in the markup;
 # entries ending in ' column' hide a whole column (header, cells and width).
 SECTIONS = [
-    ('Snapshot', ['Location block', 'Team chip', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth',
+    ('Snapshot', ['Team chip', 'Location block', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth',
                   'Code status', 'Custom fields', 'Allergy / Diet block', 'Allergies', 'Diet', 'TF', 'Restraints']),
     ('Hospital Summary', ['Admission', 'Admit diagnosis', 'Admit date', 'Length of stay', 'Patient summary', 'Status lines']),
     ('Vitals', ['Vitals', 'O2 delivery', 'Ventilation', 'Vent settings', 'Vent measurements', 'Blood gas',
@@ -178,7 +178,7 @@ COLPARTS = {
     'Volume': ['Volume chart', 'Net I&O since admission'],
     'Trends': ['Glucose trend', 'Lactic acid trend'],
     'Labs': ['CBC fishbone', 'Coags fishbone', 'BMP fishbone', 'Ca/Mg/Phos fishbone', 'LFT fishbone', 'Other labs', 'Trends'],
-    'Snapshot column': ['Location block', 'Team chip', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth',
+    'Snapshot column': ['Team chip', 'Location block', 'Severity chip', 'Isolation tag', 'Patient name', 'MRN', 'Date of birth',
                         'Code status', 'Custom fields', 'Allergy / Diet block', 'Admission', 'Patient summary', 'Status lines',
                         'Tasks', 'Situational Awareness'],
     'Vitals column': ['Vitals', 'Ventilation', 'Volume', 'Labs', 'Tubes / Lines / Drains'],
@@ -256,27 +256,28 @@ body.resizing{cursor:col-resize;user-select:none}
 .rpt > tbody.blk > tr.main > td{border-bottom:0}
 .rpt > tbody.blk{border-bottom:2px solid var(--accent)}
 .rpt > tbody.hide{display:none}
-/* Location chip left, prominent Team chip immediately to its right (.ptchips), then Patient name */
-.pthead{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-bottom:3px}
-.ptchips{display:inline-flex;align-items:stretch;gap:5px;max-width:100%;min-width:0;flex:0 1 auto}
-.pthead .name{flex:0 1 auto;min-width:0;margin:0;line-height:1.2;overflow-wrap:break-word} .pthead .name > span{display:block}
-.bedchip{flex:none;min-width:44px;padding:2px 4px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.1;font-weight:700;color:var(--unit,var(--mute));display:inline-flex;flex-direction:column;justify-content:center}
-.bedchip .u{display:block;font-size:10px;letter-spacing:.4px} .bedchip .rb{display:block;font-size:11.5px}
-.teamchip{flex:0 1 auto;min-width:0;max-width:145px;padding:1.5px 6px 1.5px 5px;border:1.5px solid var(--tc,var(--teal));border-left-width:3.5px;border-radius:4px;background:color-mix(in srgb,var(--tc,var(--teal)) 9%,#fff);color:var(--tc,var(--teal));line-height:1.08;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+/* Chip line (.ptchips): Team chip left, Location block next, then Severity chip and Isolation icon to the right; Patient name below */
+.pthead{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-bottom:3px}
+.ptchips{display:flex;flex-wrap:wrap;align-items:center;gap:3px;width:100%;min-width:0}
+.ptflags{display:inline-flex;align-items:center;gap:3px;flex:none}
+.ptflags:empty{display:none}
+.pthead .name{min-width:0;margin:0;line-height:1.18;overflow-wrap:break-word} .pthead .name > span{display:block}
+.bedchip{flex:none;min-width:38px;padding:1.5px 3px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.06;font-weight:700;color:var(--unit,var(--mute));display:inline-flex;flex-direction:column;justify-content:center}
+.bedchip .u{display:block;font-size:9px;letter-spacing:.3px} .bedchip .rb{display:block;font-size:10.5px}
+.teamchip{flex:0 1 auto;min-width:0;max-width:74px;padding:1.5px 4.5px 1.5px 4px;border:1.5px solid var(--tc,var(--teal));border-left-width:3px;border-radius:4px;background:color-mix(in srgb,var(--tc,var(--teal)) 9%,#fff);color:var(--tc,var(--teal));line-height:1.06;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .teamchip:hover{background:color-mix(in srgb,var(--tc,var(--teal)) 16%,#fff)}
 .teamchip:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
 .teamchip .tc-face{display:block;min-width:0}
-.teamchip .tc-ey{display:block;font-size:7.5px;font-weight:700;letter-spacing:.45px;text-transform:uppercase;opacity:.84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamchip .tc-val{display:block;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamchip.empty{border:1px dashed var(--line);border-left-width:1px;background:transparent;color:var(--mute);padding:2px 6px}
+.teamchip .tc-ey{display:block;font-size:6.8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamchip .tc-val{display:block;font-size:9.8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamchip.empty{border:1px dashed var(--line);border-left-width:1px;background:transparent;color:var(--mute);padding:2px 5px}
 .teamchip.empty:hover{border-color:var(--uab-green);color:var(--uab-green);background:var(--teal-10)}
-.teamchip .tc-add{font-size:9.5px;font-weight:500;white-space:nowrap}
-.teamchip .tcin{display:none;width:104px;min-width:78px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;outline:0}
-.teamchip.editing{background:#fff;border-color:var(--uab-green);border-left-width:3.5px;box-shadow:0 0 0 2px rgba(26,86,50,.18)}
+.teamchip .tc-add{font-size:9px;font-weight:500;white-space:nowrap}
+.teamchip .tcin{display:none;width:96px;min-width:72px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;outline:0}
+.teamchip.editing{max-width:130px;background:#fff;border-color:var(--uab-green);border-left-width:3px;box-shadow:0 0 0 2px rgba(26,86,50,.18)}
 .teamchip.editing .tc-face{display:none} .teamchip.editing .tcin{display:block}
-.pttags{margin:3px 0 0} .pttags .sev{margin-right:4px}
 .adm div{margin:0 0 1px}
-.sev{display:inline-block;padding:1px 7px;border-radius:9px;font-weight:700;font-size:9.5px;color:#fff;background:var(--mute);margin:2px 0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sev{display:inline-block;padding:1px 5px;border-radius:9px;font-weight:700;font-size:8.8px;line-height:1.25;color:#fff;background:var(--mute);margin:0;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sev-watch{background:var(--watch);color:var(--ink)} .sev-unstable{background:var(--unstable)} .sev-stable{background:var(--stable)}
 .pt .name{font-size:12px;font-weight:700}
 .kv{color:var(--mute)} .kv b{color:var(--ink);font-weight:600}
@@ -324,8 +325,8 @@ p{margin:0 0 4px} ul{margin:0;padding-left:14px} li{margin:0 0 2px}
 /* its sections are ruled off from each other and, the first one shown too, from the identity lines above them */
 .snap > .sec,.snap > .sec.lead,.snap-ghost > .sec,.snap-ghost > .sec.lead{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
 .abn{color:var(--alert)}
-/* Isolation: a biohazard icon right of the name, the two kept together (they go under the chips together) */
-.pthead .nameiso{display:flex;align-items:center;gap:3px;min-width:0} .iso{flex:none;color:var(--unstable);border:1.5px solid currentColor;border-radius:3px;padding:1px} .iso svg{display:block}
+/* Isolation: a boxed biohazard icon on the chip line to the right */
+.iso{flex:none;color:var(--unstable);border:1.5px solid currentColor;border-radius:3px;padding:1px;display:inline-flex;align-items:center} .iso svg{display:block}
 .lines{padding-left:12px;font-size:9.5px;color:var(--ink)} .lines li{margin:0} .lines .days{color:var(--mute);font-size:9px}
 .vitl .vi{white-space:nowrap} .vitl .vi:not(:last-child)::after{content:"|";margin:0 4px;color:var(--mute)} .vitl .vi.endvis::after{content:none} .vitl .unit{color:var(--mute)}
 .lab{width:100%;font-size:10px;border-collapse:collapse;table-layout:fixed;margin-bottom:4px}
@@ -1061,7 +1062,7 @@ JS = """
   async function optimize(){
     const [W,PH]=page(), eff=effHidden(), n=cols.length, notes=COLNAME.indexOf('Notes column');
     const vis=COLNAME.map(c=>!eff.has(c)), idx=[...Array(n).keys()].filter(i=>vis[i]), ni=idx.indexOf(notes);
-    const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*100+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
+    const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*148+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
     const mins=idx.map(i=>i===notes?Math.max(KMIN,Math.ceil((parseFloat(notesMin.value)||0)*96/STEP)):i===snapc?Math.max(KMIN,Math.ceil(SNAPMIN/STEP)):i===datac?Math.max(KMIN,Math.ceil(DATAMIN/STEP)):KMIN), minSum=mins.reduce((a,b)=>a+b,0);
     const fixedCols=[...Array(n).keys()].filter(i=>vis[i]&&!idx.includes(i));
     if(!idx.length){optMsg.textContent='No columns to optimize';return;}
@@ -1732,7 +1733,6 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
     iso = (f'<span class="iso" data-name="Isolation tag" title="{e(r["isolation"])}">{icon("biohazard", 11, "currentColor", stroke=2.25)}</span>'
            if r.get('isolation') else '')
     name = render_name(r['patient_name'])
-    name = f'<span class="nameiso">{name}{iso}</span>' if iso else name
     handoff = ''.join(f'<div class="sec" data-name="{e(k)}"><h4>{e(k)}</h4><p>{e(v)}</p></div>' for k, v in (r.get('handoff') or {}).items())
     notes = ''.join(f'<p>{e(n)}</p>' for n in r.get('notes') or [])
     tasks = ''.join(f'<li>{e(t.replace("[ ] ", "", 1))}</li>' for t in r['tasks'])
@@ -1766,14 +1766,14 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
     else:
         tchip = '<div class="teamchip empty" data-name="Team chip"><span class="tc-face"><span class="tc-add">+ Team</span></span></div>'
     tags = sev_chip(sev)
+    flags = f'<span class="ptflags">{tags}{iso}</span>' if (tags or iso) else ''
     return f'''
 <tbody class="blk" {attrs} data-name="Patient block">
 <tr class="main">
- <td class="pt snapcell" data-name="Snapshot column"><div class="snap" data-name="Snapshot flow"><div class="pthead"><div class="ptchips">{chip}{tchip}</div>{name}</div>
+ <td class="pt snapcell" data-name="Snapshot column"><div class="snap" data-name="Snapshot flow"><div class="pthead"><div class="ptchips">{tchip}{chip}{flags}</div>{name}</div>
    <div class="pid"><span data-name="MRN"><b>MRN</b> {e(r["mrn"])}</span><span data-name="Date of birth"><b>DOB</b> {e(r["dob"])} <span class="kv">(<span data-name="Age">{e(r["age"])}</span> <span data-name="Sex">{e(r["sex"])}</span>)</span></span></div>
    <span class="pid" data-name="Code status"><b>Code</b> {e(r["code_status"]) or "—"}</span>
-   <div class="ufields" data-name="Custom fields"></div>
-   {('<div class="pttags">' + tags + '</div>') if tags else ''}{care}
+   <div class="ufields" data-name="Custom fields"></div>{care}
    {admit}<div class="sec" data-name="Patient summary"><h4>Patient Summary</h4>{narrative or '<p class="empty">No summary</p>'}</div>{status}{('<div class="sec"><h4>Notes</h4>' + notes + '</div>') if notes else ''}
    <div class="sec" data-name="Tasks"><h4>Tasks</h4>{('<ul class="tasks">' + tasks + '</ul>') if tasks else '<p class="empty">None</p>'}</div>
    <div class="sec" data-name="Situational Awareness"><h4>Situational Awareness</h4>{('<ul>' + plan + '</ul>') if plan else '<p class="empty">None</p>'}</div>{handoff}</div></td>
@@ -1896,7 +1896,7 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
     <div class="note">Profiles are kept in this browser only. Export them to carry them to another computer or browser.</div></div></details>
    <span class="csep" aria-hidden="true"></span>
    <details class="secmenu" id="secmenu"><summary id="sec-sum" title="Choose which sections and columns are shown">Sections &#9662;</summary><div class="menu">{sections_menu()}<div class="menu-foot"><button id="sec-all" type="button">Show all</button></div></div></details>
-   <details class="secmenu fieldmenu" id="fieldmenu"><summary title="Add extra per-patient fields (Dispo, …) in the Snapshot, kept in this browser">Fields &#9662;</summary><div class="menu" data-name="Fields menu"><div class="grp-t">Extra Snapshot fields</div><div class="fhint">Team has its own chip right of the location chip (hide it in Sections).</div><div id="f-list"></div><div class="menu-foot"><input id="f-new" placeholder="New field, e.g. Dispo" maxlength="40"> <button id="f-add" type="button">Add</button></div><div class="menu-foot"><button id="f-forget" type="button" title="Erase every field value (including typed Team overrides) and typed note this browser holds">Forget typed data</button></div></div></details>
+   <details class="secmenu fieldmenu" id="fieldmenu"><summary title="Add extra per-patient fields (Dispo, …) in the Snapshot, kept in this browser">Fields &#9662;</summary><div class="menu" data-name="Fields menu"><div class="grp-t">Extra Snapshot fields</div><div class="fhint">Team has its own chip left of the location chip (hide it in Sections).</div><div id="f-list"></div><div class="menu-foot"><input id="f-new" placeholder="New field, e.g. Dispo" maxlength="40"> <button id="f-add" type="button">Add</button></div><div class="menu-foot"><button id="f-forget" type="button" title="Erase every field value (including typed Team overrides) and typed note this browser holds">Forget typed data</button></div></div></details>
    <button id="rail-toggle" class="tbtn" type="button" title="Show or collapse the floating Team Status dashboard rail">Status rail</button>
    <button id="bldg-toggle" class="tbtn" type="button"{bldg_dis or ' title="Show or hide the unit-to-building legend bar above the table (printed when shown)"'}>Building legend</button>
    <span class="csep" aria-hidden="true"></span>

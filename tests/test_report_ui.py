@@ -59,15 +59,25 @@ NODE = shutil.which('node')
 
 
 class ReportMarkupTests(unittest.TestCase):
-    def test_team_chip_is_immediately_right_of_location_chip_per_row(self):
-        html = cores_report.render(sample_report(4))
-        self.assertEqual(html.count('data-name="Patient block"'), 4)
-        self.assertEqual(html.count('data-name="Team chip"'), 4)
-        # Inside each .ptchips wrapper, Location block comes immediately before Team chip
-        chips = re.findall(r'<div class="ptchips">(.*?)</div><span class="name', html)
-        self.assertEqual(len(chips), 4)
+    def test_chip_line_orders_team_location_severity_and_isolation(self):
+        data = sample_report(5)
+        # Ensure patient 0 has team, severity, and isolation all populated
+        data['records'][0]['severity'] = 'Watcher'
+        data['records'][0]['isolation'] = 'Contact Precautions'
+        html = cores_report.render(data)
+        self.assertEqual(html.count('data-name="Patient block"'), 5)
+        self.assertEqual(html.count('data-name="Team chip"'), 5)
+        chips = re.findall(r'<div class="ptchips">(.*?)</div><span class="name"', html)
+        self.assertEqual(len(chips), 5)
         for c in chips:
-            self.assertLess(c.index('data-name="Location block"'), c.index('data-name="Team chip"'))
+            self.assertLess(c.index('data-name="Team chip"'), c.index('data-name="Location block"'))
+        # Patient 0 has Team chip -> Location block -> Severity chip -> Isolation tag on the chip line
+        c0 = chips[0]
+        self.assertLess(c0.index('data-name="Team chip"'), c0.index('data-name="Location block"'))
+        self.assertLess(c0.index('data-name="Location block"'), c0.index('data-name="Severity chip"'))
+        self.assertLess(c0.index('data-name="Severity chip"'), c0.index('data-name="Isolation tag"'))
+        self.assertNotIn('class="pttags"', html)
+        self.assertNotIn('class="nameiso"', html)
         # Service - Team splits into eyebrow + main label; unassigned row gets empty + Team chip
         self.assertIn('<span class="tc-ey">Pulmonary</span><span class="tc-val">Consult</span>', html)
         self.assertIn('class="teamchip empty" data-name="Team chip"', html)

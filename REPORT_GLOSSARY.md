@@ -161,7 +161,7 @@ Toolbar (a categorized control deck directly under the Report header, in three b
 
 On screen, the **Team status rail** floats along the right margin (collapsible into a compact edge tab): tabs switch between **Teams**, **Units**, and **Buildings**, with a census and acuity header (printing count, Unstable / Watcher / Stable badges, vented, drips and open-task counts), one color-coded **Status rail card** per group (clicking a card filters the report to that group, while keeping sibling groups clickable), and a synced Print strip selector.
 
-Typed on the report (kept in this browser only, never in the report file): each row's **Team chip** sits immediately to the right of the Location block (filled from CORES's team when the capture carries one, click to edit inline with autocomplete suggestions, Enter goes to the next patient's Team chip and Shift+Enter the previous; clearing a typed override restores CORES's team, and an unassigned `+ Team` chip is left out in print), **Custom fields** in the Snapshot column under Code status for any extra fields added in the Fields menu, and **Typed notes** filling the Notes column. Printed, each prints cleanly without form chrome; empty fields are left out and empty Notes stay blank for handwriting. Which extra fields exist is a browser preference (`cores-report-fields-v1`); the values are patient data (`cores-report-data-fields-v1`, `cores-report-data-notes-v1`), keyed by MRN: field values carry over to later reports of the same patient, Notes only to reports of the same day. Values are dropped once their patient has not been on a report for 60 days (Notes 14).
+Typed on the report (kept in this browser only, never in the report file): each row's **Team chip** sits immediately to the left of the Location block on the chip line (filled from CORES's team when the capture carries one, click to edit inline with autocomplete suggestions, Enter goes to the next patient's Team chip and Shift+Enter the previous; clearing a typed override restores CORES's team, and an unassigned `+ Team` chip is left out in print), **Custom fields** in the Snapshot column under Code status for any extra fields added in the Fields menu, and **Typed notes** filling the Notes column. Printed, each prints cleanly without form chrome; empty fields are left out and empty Notes stay blank for handwriting. Which extra fields exist is a browser preference (`cores-report-fields-v1`); the values are patient data (`cores-report-data-fields-v1`, `cores-report-data-notes-v1`), keyed by MRN: field values carry over to later reports of the same patient, Notes only to reports of the same day. Values are dropped once their patient has not been on a report for 60 days (Notes 14).
 
 The report is set in the UAB Medicine brand (dpo.uab.edu/brandguide/uab-medicine): UAB Green `#1a5632` is the primary
 color, Healing Teal `#007580` the secondary, Trust Teal `#68c6b8` and its tints the only accents, no gold; Aktiv Grotesk
@@ -173,10 +173,8 @@ are green capitals with no rule under them; a thin rule divides the sections of 
 keep their own colors: red for an abnormal value or an allergy, amber for a Watcher, the unit palette for Location
 blocks, the team palette for Team chips; the time since a PRN's last dose is teal. B&W takes all of it to black on white.
 
-Each patient is a **Patient block**, one row: Snapshot column (header "Snapshot"; the Location block, a unit / room-bed chip
-outlined and lettered in that unit's color, immediately to its right the prominent **Team chip** in that team's color, then the Patient name, last name and comma on the
-first line, first name and MI on the second, and the Isolation tag (a Lucide biohazard icon in a box, red, black in B&W; hover
-shows the isolation text) to the right of the name when the patient is on isolation; then the Severity chip, and
+Each patient is a **Patient block**, one row: Snapshot column (header "Snapshot"; a top chip line holding the prominent **Team chip** in that team's color on the left, the Location block — a unit / room-bed chip outlined and lettered in that unit's color — next to it, and to the right the Severity chip and the Isolation tag — a Lucide biohazard icon in a box, red, black in B&W, hover shows the isolation text — when the patient is on isolation; beneath the chip line the Patient name, last name and comma on the
+first line, first name and MI on the second, MRN / DOB and Code status, and
 the Allergy / Diet block, then Admission, Patient summary, Status lines, Tasks and Situational Awareness — the
 **Snapshot flow**, in two columns: it fills the first column down to the height the other cells give the row (sections
 hidden in Sections do not count) and carries on in the second, and the row grows only when two columns are not enough,
@@ -194,9 +192,8 @@ after the patient it was added below whatever the sort, prints like any patient,
 Unit colors (`UNIT_PALETTE` in `cores_report.py`): MICU, MCCU, CCU, ICVU, NICU, BMT and UED always get the
 same color (`UNIT_PINNED`); any other unit gets a color no other unit on that report has, starting from one picked
 from its name, so it can differ from day to day. Past thirteen units two unpinned units share a color, never a pinned
-unit's. A chip with no unit is gray. In a Snapshot column too narrow
-for the chips and the name side by side, the name moves under the chips.
-Inside them: Location block (Unit, Room, Bed), Team chip, Severity chip, Isolation tag (boxed biohazard icon), Patient name (Last name, First name
+unit's. A chip with no unit is gray.
+Inside them: Team chip, Location block (Unit, Room, Bed), Severity chip, Isolation tag (boxed biohazard icon), Patient name (Last name, First name
 and MI), MRN and Date of birth on one line ("MRN … | DOB …", labels bold, values plain),
 Age, Sex, Code status, Admission ("Dx: …", the Admit diagnosis with the `ADMIT:` prefix stripped; "Date: MM/DD/YY (LOS n days)", the Admit date
 and Length of stay; only the labels bold),
