@@ -1,7 +1,7 @@
 {
   "_about": [
-    "Where each CORES unit is, shown in the Daily Report's Snapshot as 'Building ...', in the Location block's tooltip, in the Unit filter and as Breakdown > By building.",
-    "Key = the unit exactly as CORES prints it (case does not matter). location = the building only (no floor), kept short because it prints on every patient, e.g. 'North Pavilion'.",
+    "Where each CORES unit is, shown in the Daily Report's optional Building legend, in the Location block's tooltip, in the Unit and Building filters, in the floating Status rail, and as Print summary > By building.",
+    "Key = the unit exactly as CORES prints it (case does not matter). location = the building only (no floor), kept short, e.g. 'North Pavilion'.",
     "verified = false prints the location with a '?' after it; set it to true once you have confirmed it. A unit with an empty location shows nothing.",
     "cores generate names any unit on the report that has no location here yet. Unit names are not PHI; never put patient details in this file."
   ],
