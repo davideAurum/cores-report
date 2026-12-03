@@ -204,7 +204,15 @@ try {{
       const nextEditing = rows[1].querySelector('.snap .teamchip').classList.contains('editing');
       rows[1].querySelector('.snap .teamchip .tcin').blur();
       const updatedChip = rows[0].querySelector('.snap .teamchip .tc-face').textContent;
-      return {{ singleLineFilter, initialCards, filteredShown, cardsAfterClick, restoredShown, collapsedOk, reopenedOk, legendShown, bldgFiltered, nextEditing, updatedChip }};
+      // 5. Team chip, Location chip, and Isolation chip share matching height and uniform 2px border strokes
+      const rowIso = rows.find(x => x.querySelector('.snap .iso'));
+      const tcEl = rowIso.querySelector('.snap .teamchip'), bcEl = rowIso.querySelector('.snap .bedchip'), isoEl = rowIso.querySelector('.snap .iso');
+      const tcH = tcEl.getBoundingClientRect().height, bcH = bcEl.getBoundingClientRect().height, isoH = isoEl.getBoundingClientRect().height;
+      const tcS = getComputedStyle(tcEl), bcS = getComputedStyle(bcEl), isoS = getComputedStyle(isoEl);
+      const matchedChips = Math.abs(tcH - bcH) <= 1 && Math.abs(isoH - bcH) <= 1 && isoH >= 26
+        && tcS.borderTopWidth === '2px' && tcS.borderLeftWidth === '2px'
+        && bcS.borderTopWidth === '2px' && isoS.borderTopWidth === '2px';
+      return {{ singleLineFilter, matchedChips, initialCards, filteredShown, cardsAfterClick, restoredShown, collapsedOk, reopenedOk, legendShown, bldgFiltered, nextEditing, updatedChip }};
     }})()`
   }}, sessionId);
   if (errs.length) throw new Error('Page errors: ' + errs.join('; '));
@@ -220,6 +228,7 @@ try {{
         self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
         res = json.loads(proc.stdout.strip())
         self.assertTrue(res['singleLineFilter'])
+        self.assertTrue(res['matchedChips'])
         self.assertEqual(res['initialCards'], 3)
         self.assertEqual(res['cardsAfterClick'], 3)
         self.assertLess(res['filteredShown'], res['restoredShown'])
