@@ -48,7 +48,7 @@ DEFAULT_PAPER = 'legal'
 # Volume and Labs side by side (the .duo container query switches at 352 px of content; 364 px with the cell's
 # padding and border, measured with CORES's two days of I&O). The others share the rest in these proportions.
 DATA_MIN_PX = 366   # 364 in print; 366 on screen, where cells have 1 px more padding a side
-COL_SHARES = [25, None, 23, 12]   # Snapshot, Data, Meds, Notes (Meds wide enough for two 140 px med-list columns)
+COL_SHARES = [28, None, 20.5, 11.5]   # Snapshot, Data, Meds, Notes (Meds wide enough for two 140 px med-list columns)
 
 
 def default_widths(paper, orient):
@@ -204,25 +204,25 @@ h1{font-size:17px;line-height:1.2;margin:0;font-weight:600}
 .rpt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:var(--uab-green);color:#fff;border-bottom:3px solid var(--teal);border-radius:4px 4px 0 0;padding:8px 12px;margin-bottom:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .rpt-head .eyebrow{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal-30);margin-bottom:2px}
 .rpt-head .team{color:var(--teal-30)}
-.rpt-head .meta{color:rgba(255,255,255,.88);text-align:right;font-size:9.5px;line-height:1.4} .rpt-head .meta b{color:#fff}
+.rpt-head .meta{flex:none;color:rgba(255,255,255,.88);text-align:right;font-size:9.5px;line-height:1.4} .rpt-head .meta b{color:#fff}
 .conf{font-weight:600;color:rgba(255,255,255,.88);letter-spacing:.3px;font-size:9.5px;margin-top:2px}
 /* Categorized control deck attached beneath .rpt-head: Filter & Sort, View & Content, Page & Print */
 .toolbar{background:#f5faf8;border:1px solid var(--teal-30);border-top:0;border-radius:0 0 4px 4px;margin-bottom:8px;font-size:10.5px}
 .toolbar .cband{display:flex;align-items:center;gap:8px;padding:3.5px 10px}
 .toolbar .cband + .cband{border-top:1px solid #d7ece5}
 .toolbar .ctag{flex:none;width:84px;font-size:8.5px;font-weight:700;letter-spacing:.65px;text-transform:uppercase;color:var(--uab-green);user-select:none}
-.toolbar .cflow{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;flex:1 1 auto;min-width:0}
-@media (min-width:980px){.toolbar .cband:first-child .cflow{flex-wrap:nowrap}}
+.toolbar .cflow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;flex:1 1 auto;min-width:0}
 .toolbar .csep{width:1px;height:14px;background:var(--teal-30);flex:none}
+body.portrait .toolbar .csep{display:none}
 .toolbar .cpush{margin-left:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;flex:none}
-.toolbar label{display:inline-flex;align-items:center;gap:3px;color:var(--mute);white-space:nowrap;min-width:0}
+.toolbar label{display:inline-flex;align-items:center;gap:3px;color:var(--mute);white-space:nowrap;flex:none}
 .toolbar label.chk{color:var(--ink);cursor:pointer;padding:1px 5px;border:1px solid transparent;border-radius:3px}
 .toolbar label.chk:hover{background:rgba(26,86,50,.05)}
 .toolbar input[type=search]{width:165px;min-width:110px;flex:0 1 165px;padding:2px 6px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
 .toolbar input[type=number]{width:44px;padding:1.5px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff}
 .toolbar select{field-sizing:content;min-width:46px;max-width:145px;padding:1.5px 4px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff;color:var(--ink)}
 .toolbar .cband:first-child select{max-width:145px} .toolbar #f-sev,.toolbar #f-o2{max-width:92px}
-.toolbar button{padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap;transition:border-color .12s,background-color .12s}
+.toolbar button{flex:none;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap;transition:border-color .12s,background-color .12s}
 .toolbar button:hover:not(:disabled){border-color:var(--uab-green)}
 .toolbar button:disabled{opacity:.45;cursor:default}
 .toolbar button.tbtn.on{background:var(--teal-10);border-color:var(--teal);color:var(--lair);font-weight:600}
@@ -231,12 +231,11 @@ h1{font-size:17px;line-height:1.2;margin:0;font-weight:600}
 .toolbar #print:hover{background:var(--lair)}
 .toolbar #unhide[hidden]{display:none}
 .toolbar input:focus-visible,.toolbar select:focus-visible,.toolbar button:focus-visible,.secmenu summary:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
-.toolbar .count{color:var(--mute);font-weight:500;white-space:nowrap}
-.secmenu{position:relative} .secmenu summary{list-style:none;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;user-select:none;white-space:nowrap}
+.secmenu{position:relative;flex:none} .secmenu summary{list-style:none;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;user-select:none;white-space:nowrap}
 .secmenu summary:hover{border-color:var(--uab-green)}
 .secmenu summary.has-hid{background:var(--teal-10);border-color:var(--teal);color:var(--lair);font-weight:600}
 .secmenu summary::-webkit-details-marker{display:none}
-.secmenu .menu{position:fixed;left:8px;right:8px;top:60px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;max-height:calc(100vh - 80px);overflow:auto;max-width:1100px;margin:0 auto}
+.secmenu .menu{position:fixed;left:8px;right:8px;top:60px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;max-height:calc(100vh - 104px);overflow:auto;max-width:1100px;margin:0 auto}
 .secmenu .grp{margin-bottom:6px} .secmenu .grp-t{font-weight:700;color:var(--accent);margin-bottom:2px;border-bottom:2px solid var(--teal)}
 .secmenu label{display:block;color:var(--ink);white-space:nowrap;padding:1px 0} .secmenu label.sub{padding-left:14px;color:var(--mute)} .secmenu label input{margin:0 4px 0 0;vertical-align:-1px}
 .secmenu .menu-foot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px} .secmenu .menu-foot button{padding:2px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;font:inherit;cursor:pointer}
@@ -257,28 +256,29 @@ body.resizing{cursor:col-resize;user-select:none}
 .rpt > tbody.blk > tr.main > td{border-bottom:0}
 .rpt > tbody.blk{border-bottom:2px solid var(--accent)}
 .rpt > tbody.hide{display:none}
-/* Chip line (.ptchips): Team chip left, Location block next, then Severity chip and Isolation icon to the right; Patient name below */
+/* Chip line (.ptchips): Team chip left, Location block next (matched height & 2px stroke), then Severity chip and Isolation chip to the right */
 .pthead{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-bottom:3px}
-.ptchips{display:flex;flex-wrap:wrap;align-items:center;gap:3px;width:100%;min-width:0}
-.ptflags{display:inline-flex;align-items:center;gap:3px;flex:none}
+.ptchips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;min-width:0}
+.ptflags{display:inline-flex;align-items:center;gap:4px;flex:none}
 .ptflags:empty{display:none}
 .pthead .name{min-width:0;margin:0;line-height:1.18;overflow-wrap:break-word} .pthead .name > span{display:block}
-.bedchip{flex:none;min-width:38px;padding:1.5px 3px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.06;font-weight:700;color:var(--unit,var(--mute));display:inline-flex;flex-direction:column;justify-content:center}
-.bedchip .u{display:block;font-size:9px;letter-spacing:.3px} .bedchip .rb{display:block;font-size:10.5px}
-.teamchip{flex:0 1 auto;min-width:0;max-width:74px;padding:1.5px 4.5px 1.5px 4px;border:1.5px solid var(--tc,var(--teal));border-left-width:3px;border-radius:4px;background:color-mix(in srgb,var(--tc,var(--teal)) 9%,#fff);color:var(--tc,var(--teal));line-height:1.06;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.teamchip:hover{background:color-mix(in srgb,var(--tc,var(--teal)) 16%,#fff)}
+.bedchip,.teamchip{height:28px;padding:1px 5px;border:2px solid var(--unit,var(--mute));border-radius:4px;text-align:center;line-height:1.08;font-weight:700;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bedchip{flex:none;min-width:44px;color:var(--unit,var(--mute));background:#fff}
+.bedchip .u,.teamchip .tc-ey{display:block;font-size:8px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bedchip .rb,.teamchip .tc-val{display:block;font-size:10.5px;font-weight:700;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.teamchip{flex:0 1 auto;min-width:44px;max-width:84px;border-color:var(--tc,var(--teal));background:color-mix(in srgb,var(--tc,var(--teal)) 8%,#fff);color:var(--tc,var(--teal));cursor:pointer}
+.teamchip .tc-ey{opacity:.88}
+.teamchip:hover{background:color-mix(in srgb,var(--tc,var(--teal)) 15%,#fff)}
 .teamchip:focus-visible{outline:2px solid var(--uab-green);outline-offset:1px}
-.teamchip .tc-face{display:block;min-width:0}
-.teamchip .tc-ey{display:block;font-size:6.8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamchip .tc-val{display:block;font-size:9.8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamchip.empty{border:1px dashed var(--line);border-left-width:1px;background:transparent;color:var(--mute);padding:2px 5px}
+.teamchip .tc-face{display:block;min-width:0;max-width:100%}
+.teamchip.empty{border:2px dashed var(--line);background:transparent;color:var(--mute);padding:1px 6px}
 .teamchip.empty:hover{border-color:var(--uab-green);color:var(--uab-green);background:var(--teal-10)}
-.teamchip .tc-add{font-size:9px;font-weight:500;white-space:nowrap}
-.teamchip .tcin{display:none;width:96px;min-width:72px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;outline:0}
-.teamchip.editing{max-width:130px;background:#fff;border-color:var(--uab-green);border-left-width:3px;box-shadow:0 0 0 2px rgba(26,86,50,.18)}
+.teamchip .tc-add{font-size:9.5px;font-weight:600;white-space:nowrap}
+.teamchip .tcin{display:none;width:98px;min-width:74px;border:0;background:transparent;font:inherit;font-size:10px;font-weight:600;color:var(--ink);padding:1px 0;text-align:center;outline:0}
+.teamchip.editing{max-width:132px;background:#fff;border-color:var(--uab-green);box-shadow:0 0 0 2px rgba(26,86,50,.18)}
 .teamchip.editing .tc-face{display:none} .teamchip.editing .tcin{display:block}
 .adm div{margin:0 0 1px}
-.sev{display:inline-block;padding:1px 5px;border-radius:9px;font-weight:700;font-size:8.8px;line-height:1.25;color:#fff;background:var(--mute);margin:0;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sev{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:11px;font-weight:700;font-size:9.2px;line-height:1;color:#fff;background:var(--mute);margin:0;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sev-watch{background:var(--watch);color:var(--ink)} .sev-unstable{background:var(--unstable)} .sev-stable{background:var(--stable)}
 .pt .name{font-size:12px;font-weight:700}
 .kv{color:var(--mute)} .kv b{color:var(--ink);font-weight:600}
@@ -326,8 +326,9 @@ p{margin:0 0 4px} ul{margin:0;padding-left:14px} li{margin:0 0 2px}
 /* its sections are ruled off from each other and, the first one shown too, from the identity lines above them */
 .snap > .sec,.snap > .sec.lead,.snap-ghost > .sec,.snap-ghost > .sec.lead{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
 .abn{color:var(--alert)}
-/* Isolation: a boxed biohazard icon on the chip line to the right */
-.iso{flex:none;color:var(--unstable);border:1.5px solid currentColor;border-radius:3px;padding:1px;display:inline-flex;align-items:center} .iso svg{display:block}
+/* Isolation chip: matching 28px chip height & 2px stroke on the chip line, with a prominent biohazard icon */
+.iso{flex:none;width:28px;height:28px;color:var(--unstable);background:#fdecea;border:2px solid currentColor;border-radius:4px;padding:0;display:inline-flex;align-items:center;justify-content:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.iso svg{display:block;width:18px;height:18px}
 .lines{padding-left:12px;font-size:9.5px;color:var(--ink)} .lines li{margin:0} .lines .days{color:var(--mute);font-size:9px}
 .vitl .vi{white-space:nowrap} .vitl .vi:not(:last-child)::after{content:"|";margin:0 4px;color:var(--mute)} .vitl .vi.endvis::after{content:none} .vitl .unit{color:var(--mute)}
 .lab{width:100%;font-size:10px;border-collapse:collapse;table-layout:fixed;margin-bottom:4px}
@@ -354,7 +355,7 @@ p{margin:0 0 4px} ul{margin:0;padding-left:14px} li{margin:0 0 2px}
 body.inspect [data-name]{cursor:crosshair}
 body.inspect .insp-hl{outline:2px solid var(--trust);outline-offset:1px;background:rgba(104,198,184,.22)!important}
 #insp-tip{position:fixed;z-index:99;background:var(--lair);color:#fff;font-size:11px;padding:3px 8px;border-radius:3px;pointer-events:none;display:none;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-#insp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:var(--uab-green);color:#fff;font-size:12px;padding:6px 12px;border-radius:4px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#insp-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:99;background:var(--uab-green);color:#fff;font-size:12px;padding:6px 12px;border-radius:4px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .foot{color:var(--mute);font-size:9px;margin-top:8px;text-align:center}
 .toolbar .optmsg{color:var(--mute);font-size:9.5px}
 /* Extra custom fields typed on the report (Dispo, …, in the Snapshot) and typed Notes. Team has its own chip above. */
@@ -391,7 +392,7 @@ body.inspect .insp-hl{outline:2px solid var(--trust);outline-offset:1px;backgrou
 .brk .bk{display:inline-flex;gap:4px;align-items:baseline;padding:0 7px;border:1.5px solid var(--unit,var(--mute));border-radius:9px;color:var(--unit,var(--mute));font-weight:700;white-space:nowrap}
 .brk .bk b{color:var(--ink)} .brk .bk.tot{border-color:var(--ink);color:var(--ink)} .brk .bk.bl{border-style:dashed}
 /* Floating Team Status rail (screen only): collapsible sticky side rail with Teams / Units / Buildings census & click-to-filter */
-.srail{position:fixed;top:12px;right:12px;width:238px;max-height:calc(100vh - 24px);z-index:16;background:#fff;border:1px solid var(--line);border-top:3px solid var(--uab-green);border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.13);display:flex;flex-direction:column;font-size:10px;overflow:hidden}
+.srail{position:fixed;top:12px;right:12px;width:238px;max-height:calc(100vh - 46px);z-index:16;background:#fff;border:1px solid var(--line);border-top:3px solid var(--uab-green);border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.13);display:flex;flex-direction:column;font-size:10px;overflow:hidden}
 .srail[hidden],.rail-tab[hidden]{display:none!important}
 .srail-hd{background:var(--uab-green);color:#fff;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .srail-hd .sr-t{font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
@@ -433,6 +434,7 @@ body.bw .rpt-head .eyebrow,body.bw .rpt-head .team,body.bw .conf{color:#000} bod
 body.bw .rpt thead th{background:#ececec;color:#000;border-color:var(--line)} body.bw .rpt thead th[data-key]:hover{background:#ddd} body.bw .rpt thead th .dir{color:#000}
 body.bw .bedchip{border-color:#000;color:#000}
 body.bw .teamchip{border-color:#000;color:#000;background:#efefef} body.bw .teamchip.empty{background:transparent;border-color:#777;color:#555}
+body.bw .iso{background:#fff;border-color:#000;color:#000}
 body.bw .bleg{background:#fff;border-color:#000} body.bw .bleg .bl-u{border-color:#000;color:#000} body.bw .bleg .bl-u.on{background:#000;color:#fff}
 body.bw .care .allergies{color:#000;font-weight:700}
 body.bw .abn{color:#000;font-weight:700;text-decoration:underline} body.bw .labarr{color:#000} body.bw tspan[class^="lab-"]{fill:#000}
@@ -456,7 +458,18 @@ body.bw .srail{border-top-color:#000} body.bw .srail-hd,body.bw .rail-tab{backgr
 .pm{position:absolute;left:-30000px;top:0;font-size:9px;line-height:1.22;background:#fff}
 .pm .rpt thead th{position:static} .pm .rpt > thead > tr > th,.pm .rpt > tbody > tr > td{padding:3px 5px} .pm .pmw{display:flow-root}
 .pm .rpt > tbody > tr > td.snapcell{padding:0} .pm .snap,.pm .snap-ghost{padding:3px 5px}
-@media screen{body{background:#e6e7e8}body.rail-open{padding-right:262px}.page{background:#fff;padding:14px 18px;box-shadow:0 0 6px rgba(0,0,0,.15);max-width:1800px;margin:0 auto}}
+@media screen{
+  body{background:#e6e7e8;padding-bottom:42px}
+  body.rail-open{padding-right:262px}
+  .page{background:#fff;padding:14px 18px;box-shadow:0 0 6px rgba(0,0,0,.15);max-width:1800px;margin:0 auto}
+  .foot{position:fixed;left:0;right:0;bottom:0;z-index:18;margin:0;padding:5px 16px;background:#f5faf8;border-top:2px solid var(--teal);box-shadow:0 -2px 8px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;text-align:left}
+  .foot .count{flex:none;color:var(--ink);font-weight:600;white-space:nowrap;padding:1px 0}
+  .foot .count.filtered{background:var(--teal-10);border:1px solid var(--teal);color:var(--lair);padding:0 7px;border-radius:9px}
+  .foot .foot-src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+  body.bw .foot{background:#fff;border-top-color:#000;color:#000}
+  body.bw .foot .foot-src{color:#444}
+  body.bw .foot .count.filtered{background:#ececec;border-color:#000;color:#000}
+}
 @media print{
   body{padding:0;font-size:9px;line-height:1.22}
   .page{padding:0}
@@ -966,6 +979,7 @@ JS = """
     });
     const anyFilter=!!(q.value.trim()||unit.value||(bldg&&bldg.value)||sev.value||o2.value||team.value||tasks.checked);
     resetBtn.classList.toggle('active',anyFilter);
+    cnt.classList.toggle('filtered',anyFilter);
     cnt.textContent='Showing '+n+' of '+real+' patients'+(nx?' ('+nx+' not printed)':'')+(nb?' + '+nb+' blank':'');
     syncBldgLegend();
     drawBreakdown();
@@ -1032,6 +1046,7 @@ JS = """
     secSum.textContent=(nhid?'Sections ('+nhid+' hidden) \\u25be':'Sections \\u25be');
     secSum.classList.toggle('has-hid',nhid>0);
     teamL.style.display=eff.has('Team chip')?'none':'';
+    document.body.classList.toggle('portrait',orient==='portrait');
     const pw=PAPERS[paper].map(x=>(x-.6)*96), W=orient==='portrait'?pw[0]:pw[1];
     pageSz.textContent='@page{size:'+paper+' '+orient+';margin:.3in} @media screen{.page{width:'+Math.round(W+36)+'px;max-width:none}}'; orientSel.value=orient; paperSel.value=paper;
   }
@@ -1063,7 +1078,7 @@ JS = """
   async function optimize(){
     const [W,PH]=page(), eff=effHidden(), n=cols.length, notes=COLNAME.indexOf('Notes column');
     const vis=COLNAME.map(c=>!eff.has(c)), idx=[...Array(n).keys()].filter(i=>vis[i]), ni=idx.indexOf(notes);
-    const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*148+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
+    const snapc=COLNAME.indexOf('Snapshot column'), SNAPMIN=2*166+12+2*5+1, datac=COLNAME.indexOf('Vitals column'), DATAMIN=eff.has('Labs')||eff.has('Volume')?0:__DATAMIN__;
     const mins=idx.map(i=>i===notes?Math.max(KMIN,Math.ceil((parseFloat(notesMin.value)||0)*96/STEP)):i===snapc?Math.max(KMIN,Math.ceil(SNAPMIN/STEP)):i===datac?Math.max(KMIN,Math.ceil(DATAMIN/STEP)):KMIN), minSum=mins.reduce((a,b)=>a+b,0);
     const fixedCols=[...Array(n).keys()].filter(i=>vis[i]&&!idx.includes(i));
     if(!idx.length){optMsg.textContent='No columns to optimize';return;}
@@ -1731,7 +1746,7 @@ def render_row(r, report_date='', unit_color=None, uloc=''):
     care = ''.join(f'<div data-name="{k}"><b>{k}</b> <span class="{k.lower()}"'
                    + (f' title="{e(full[k])}"' if full.get(k, v) != v else '') + f'>{e(v)}</span></div>' for k, v in care_items if v)
     care = f'<div class="care" data-name="Allergy / Diet block">{care}</div>' if care else ''
-    iso = (f'<span class="iso" data-name="Isolation tag" title="{e(r["isolation"])}">{icon("biohazard", 11, "currentColor", stroke=2.25)}</span>'
+    iso = (f'<span class="iso" data-name="Isolation tag" title="{e(r["isolation"])}">{icon("biohazard", 18, "currentColor", stroke=2.15)}</span>'
            if r.get('isolation') else '')
     name = render_name(r['patient_name'])
     handoff = ''.join(f'<div class="sec" data-name="{e(k)}"><h4>{e(k)}</h4><p>{e(v)}</p></div>' for k, v in (r.get('handoff') or {}).items())
@@ -1860,11 +1875,12 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
     bldg_filter = f'<label id="f-bldg-l">Building <select id="f-bldg"><option value="">All</option>{bldg_opts}</select></label>' if bldg_list else ''
     bldg_dis = '' if bldg_html else ' disabled title="No unit buildings configured in unit_locations.json"'
     rid = hashlib.sha1(f'{data.get("source", "")}|{h.get("report_date", "")}'.encode()).hexdigest()[:12]  # keys its blank blocks
+    body_cls = ' '.join(x for x in ('bw' if bw else '', 'portrait' if orient == 'portrait' else '') if x)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">{renderer_meta(orient, bw, paper)}<title>ICU Daily Report {e(team)} — {e(h.get("report_date", ""))}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>{CSS}</style>
 <style id="pagesz">@page{{size:{paper} {orient};margin:.3in}}</style></head>
-<body{' class="bw"' if bw else ''}><div class="page">
+<body{f' class="{body_cls}"' if body_cls else ''}><div class="page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="bw-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#fff"/><line x1="0" y1="0" x2="0" y2="3" stroke="#444" stroke-width="1.1"/></pattern></defs></svg>
 <div class="rpt-head" data-name="Report header"><div><div class="eyebrow">UAB Medicine &middot; CORES Daily Report</div><h1 data-name="Source report format">{e(h.get("report_format", "ICU Daily Report"))} &nbsp;<span class="team" data-name="Current service / team">{e(team)}</span></h1>
 <div class="conf">CONFIDENTIAL — contains PHI. Handle and dispose of properly.</div></div>
@@ -1880,10 +1896,10 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
    <label>Severity <select id="f-sev"><option value="">All</option>{''.join(f'<option value="{e(s.lower())}">{e(s)}</option>' for s in sevs)}</select></label>
    <label>O2 <select id="f-o2"><option value="">All</option>{options(o2s)}</select></label>
    <label class="chk"><input type="checkbox" id="f-tasks"> Open tasks</label>
-   <span class="csep" aria-hidden="true"></span>
-   <label>Sort <select id="sort"><option value="location">Location</option><option value="pname">Name</option><option value="sevrank">Severity</option><option value="los">LOS</option><option value="age">Age</option><option value="tasks">Open tasks</option><option value="drips">Drips</option></select></label>
-   <button id="reset" type="button" title="Clear search and active filters">Reset</button>
-   <div class="cpush"><span class="count" id="count"></span></div>
+   <div class="cpush">
+    <label>Sort <select id="sort"><option value="location">Location</option><option value="pname">Name</option><option value="sevrank">Severity</option><option value="los">LOS</option><option value="age">Age</option><option value="tasks">Open tasks</option><option value="drips">Drips</option></select></label>
+    <button id="reset" type="button" title="Clear search and active filters">Reset</button>
+   </div>
   </div>
  </div>
  <div class="cband" data-name="View &amp; Content controls">
@@ -1937,7 +1953,7 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
 </tr></thead>
 {rows}
 </table>
-<div class="foot">Generated from {e(data.get("source", ""))} · {len(recs)} patients</div>
+<div class="foot" id="rpt-foot" data-name="Report footer"><span class="count noprint" id="count" data-name="Patient count"></span><span class="foot-src">Generated from {e(data.get("source", ""))} &middot; {len(recs)} patients</span></div>
 </div>
 <aside class="srail noprint" id="status-rail" data-name="Team status rail" hidden>
  <div class="srail-hd"><span class="sr-t" id="sr-title">Team Status</span><button type="button" class="sr-x" id="rail-close" title="Collapse status rail">&#10095;</button></div>
