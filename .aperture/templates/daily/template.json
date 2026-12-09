@@ -1,0 +1,16 @@
+{
+  "name": "daily",
+  "description": "A Daily Report of a synthetic CORES capture (make_synthetic.py output): census numbers, every patient, per-unit counts and severity by unit. For 'daily report from the synthetic capture' requests in Cores Report. Refuses a capture that is not synthetic.",
+  "type": "status",
+  "structure": "status",
+  "title": "Daily Report (synthetic), {date}",
+  "params": {
+    "capture": {"description": "the synthetic capture JSON, relative to the repository (it must stay inside it)", "default": "synthetic/daily.json"}
+  },
+  "parts": [
+    {"id": "numbers", "section": "overview", "timeout": 60},
+    {"id": "census", "timeout": 60},
+    {"id": "units", "timeout": 60},
+    {"id": "severity", "timeout": 60}
+  ]
+}
