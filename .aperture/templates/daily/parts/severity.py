@@ -1,7 +1,6 @@
 """Severity by unit: three small-multiple dot panels (Unstable, Watcher, Stable), one row per unit, the count of
 patients as the dot's position. Drawn with the figure helper, the capture as its data source."""
 import math
-import re
 
 import parts as pt
 import _daily as d
@@ -49,18 +48,8 @@ def draw():
                     caption=f"Patients per unit at each severity in {path}; one row per unit, the same scale "
                             "in every panel. Counts, not rates.",
                     source_note="counted from the capture", report=report, data=pt.repo() / path)
-    pt.emit(explicit_ends(fig.html(chart, head=["Unit", *d.SEVERITIES],
-                                   rows=[[u, *[counts[u][s] for s in d.SEVERITIES]] for u in names])))
-
-
-SVG_EMPTY = re.compile(r"<(line|circle|rect|polyline|polygon|path|ellipse)(\s[^<>]*?)?\s*/>")
-
-
-def explicit_ends(html: str) -> str:
-    """The figure helper closes empty SVG shapes as <line .../>, which is right inside <svg>, but the engine's part
-    check refuses any self-closing tag that is not an HTML void tag. Writing <line ...></line> means the same in SVG
-    and passes the check; drop this when the engine allows self-closing tags inside <svg>."""
-    return SVG_EMPTY.sub(lambda m: f"<{m.group(1)}{m.group(2) or ''}></{m.group(1)}>", html)
+    pt.emit(fig.html(chart, head=["Unit", *d.SEVERITIES],
+                     rows=[[u, *[counts[u][s] for s in d.SEVERITIES]] for u in names]))
 
 
 def main():
