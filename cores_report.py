@@ -213,7 +213,6 @@ h1{font-size:17px;line-height:1.2;margin:0;font-weight:600}
 .toolbar .ctag{flex:none;width:84px;font-size:8.5px;font-weight:700;letter-spacing:.65px;text-transform:uppercase;color:var(--uab-green);user-select:none}
 .toolbar .cflow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;flex:1 1 auto;min-width:0}
 .toolbar .csep{width:1px;height:14px;background:var(--teal-30);flex:none}
-body.portrait .toolbar .csep{display:none}
 .toolbar .cpush{margin-left:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;flex:none}
 .toolbar label{display:inline-flex;align-items:center;gap:3px;color:var(--mute);white-space:nowrap;flex:none}
 .toolbar label.chk{color:var(--ink);cursor:pointer;padding:1px 5px;border:1px solid transparent;border-radius:3px}
@@ -469,6 +468,20 @@ body.bw .srail{border-top-color:#000} body.bw .srail-hd,body.bw .rail-tab{backgr
   body.bw .foot{background:#fff;border-top-color:#000;color:#000}
   body.bw .foot .foot-src{color:#444}
   body.bw .foot .count.filtered{background:#ececec;border-color:#000;color:#000}
+  /* Print preview toggle: the sheet at paper width (set by the page script) laid out by the print rules below. The
+     Toolbar is moved above the sheet, so it keeps the window's width. Keep in step with @media print. */
+  body.preview .toolbar{max-width:1800px;margin:0 auto 10px;border-top:1px solid var(--teal-30);border-radius:4px}
+  body.preview .page{font-size:9px;line-height:1.22}
+  body.preview .rpt-head{margin-bottom:8px;border-bottom-width:4px}
+  body.preview .rz,body.preview .rpt .noprint,body.preview .rpt > tbody.pxh,body.preview .teamchip.empty,body.preview .teamchip .tcin,body.preview .ufin,body.preview .notein,body.preview .uf.blank{display:none!important}
+  body.preview .teamchip.editing .tc-face{display:block!important}
+  body.preview .ufv{display:inline} body.preview .notetxt{display:block}
+  body.preview .bname{border-bottom:0} body.preview .bname:empty::before{content:none}
+  body.preview .rpt > thead > tr > th,body.preview .rpt > tbody > tr > td{padding:3px 5px}
+  body.preview .rpt > tbody > tr > td.snapcell{padding:0}
+  body.preview .rpt > tbody.blk:nth-of-type(even) > tr > td{background:#fff}
+  body.preview .snapcell > .snap{padding:3px 5px}
+  body.preview .snapcell > .snap-ghost{padding:3px 5px calc(7px + var(--pgx,0px))!important}
 }
 @media print{
   body{padding:0;font-size:9px;line-height:1.22}
@@ -508,7 +521,7 @@ JS = """
     let x=0; while(spills(sn)&&x<400){x+=6; g.style.setProperty(v,x+'px');}
     return x;
   }
-  function fit(sn){stretch(sn,'--sgx');}
+  function fit(sn){stretch(sn,document.body.classList.contains('preview')?'--pgx':'--sgx');}
   let settle=0; const refit=()=>{clearTimeout(settle); settle=setTimeout(()=>table.querySelectorAll('td.snapcell > .snap').forEach(sn=>{if(spills(sn))fit(sn);}),80);};
   if(window.ResizeObserver){const ro=new ResizeObserver(es=>{es.forEach(x=>fit(x.target)); refit();}); table.querySelectorAll('td.snapcell > .snap').forEach(sn=>ro.observe(sn));}
   // Storage helpers & display state
@@ -530,6 +543,16 @@ JS = """
   }
   const teamColor=t=>teamColorMap[t]||'';
   // Paper, orientation, B&W, and hidden sections
+  // Print preview: the Toolbar moves above the sheet while on, and back under the Report header when off
+  const pvBox=document.getElementById('preview'), KEYPV='cores-report-preview-v1';
+  function setPreview(on){
+    const tb=document.querySelector('.toolbar');
+    document.body.classList.toggle('preview',on); pvBox.checked=on;
+    if(on)document.querySelector('.page').before(tb); else document.querySelector('.rpt-head').after(tb);
+    table.querySelectorAll('td.snapcell > .snap').forEach(fit);
+  }
+  try{if(localStorage.getItem(KEYPV)==='1')setPreview(true);}catch(e){}
+  pvBox.addEventListener('change',()=>{setPreview(pvBox.checked); try{localStorage.setItem(KEYPV,pvBox.checked?'1':'0');}catch(e){}});
   const cols=[...table.querySelectorAll('colgroup col')], ths=[...table.querySelectorAll('thead th')];
   const COLNAME=ths.map(th=>th.dataset.name.replace(' header',' column'));
   const KEYS='cores-report-hidden-v1', KEYO='cores-report-orient-v1', KEYPS='cores-report-paper-v1', KEYB='cores-report-bw-v1';
@@ -1048,7 +1071,7 @@ JS = """
     teamL.style.display=eff.has('Team chip')?'none':'';
     document.body.classList.toggle('portrait',orient==='portrait');
     const pw=PAPERS[paper].map(x=>(x-.6)*96), W=orient==='portrait'?pw[0]:pw[1];
-    pageSz.textContent='@page{size:'+paper+' '+orient+';margin:.3in} @media screen{.page{width:'+Math.round(W+36)+'px;max-width:none}}'; orientSel.value=orient; paperSel.value=paper;
+    pageSz.textContent='@page{size:'+paper+' '+orient+';margin:.3in} @media screen{body.preview .page{width:'+Math.round(W+.6*96)+'px;max-width:none;padding:.3in}}'; orientSel.value=orient; paperSel.value=paper;
   }
   function saveW(){try{localStorage.setItem(keyW(orient),JSON.stringify({d:defs(orient).join(),w:base}));}catch(e){}}
   function saveS(){try{localStorage.setItem(KEYS,JSON.stringify([...hidden]));}catch(e){}}
@@ -1935,6 +1958,7 @@ def render(data, orientation='landscape', bw=False, paper=DEFAULT_PAPER, unit_lo
    <span class="optmsg" id="opt-msg"></span>
    <div class="cpush">
     <button id="unhide" type="button" title="Restore every patient left out with Don't print" hidden>Print all</button>
+    <label class="chk" title="Show the report at paper width, as it will print"><input type="checkbox" id="preview"> Print preview</label>
     <button id="print" type="button">Print</button>
    </div>
   </div>
