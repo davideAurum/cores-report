@@ -102,7 +102,7 @@ class ReportMarkupTests(unittest.TestCase):
             self.assertIn(f'data-name="{band}"', html)
         for cid in ('q', 'f-unit', 'f-bldg', 'f-team', 'f-sev', 'f-o2', 'f-tasks', 'sort', 'reset',
                     'prof', 'prof-save', 'secmenu', 'fieldmenu', 'rail-toggle', 'bldg-toggle', 'add-blank', 'inspect',
-                    'paper', 'orient', 'bw', 'brk-by', 'optimize', 'notes-min', 'cols', 'unhide', 'print'):
+                    'paper', 'orient', 'bw', 'brk-by', 'optimize', 'notes-min', 'cols', 'unhide', 'preview', 'print'):
             self.assertIn(f'id="{cid}"', html, cid)
         # Showing X of Y patients (#count) lives in the Report footer, not inside the Toolbar
         toolbar_html = html.split('<div class="toolbar"', 1)[1].split('<div id="insp-tip">', 1)[0]
