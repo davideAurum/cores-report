@@ -26,3 +26,6 @@ dist/
 .cores-update.json
 .cores-update.json.tmp
 .cores-update-*/
+
+# --- Aperture daily-template trial: make_synthetic.py output and the reports made from it ---
+synthetic/
